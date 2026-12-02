@@ -1,0 +1,77 @@
+/*
+  GECO — dettagli visivi che non passano per le utility Tailwind.
+
+  Direzione: "tavolo da disegno / blueprint tecnico" — coerente con un
+  gestionale che vive di codici (PRJ-001, 2026-0004) e schede tecniche.
+  Il grigio-carta di fondo, l'accento blu-petrolio e la trama a griglia
+  sottile richiamano un tavolo da disegno più che una dashboard SaaS generica.
+*/
+
+::selection {
+  background: rgba(43, 93, 107, 0.18);
+}
+
+/* Scrollbar sottile, coerente col resto della UI (solo browser Webkit/Blink) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D3D9DE;
+  border-radius: 999px;
+  border: 2px solid #F6F7F9;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B9C2C9;
+}
+
+/* Striscia colorata a sinistra delle card, riprende il campo `colore` di progetto/company */
+.color-rail {
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+
+/* Transizioni di apertura per modali e dropdown */
+.fade-scale-enter-active,
+.fade-scale-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.fade-scale-enter-from,
+.fade-scale-leave-to {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.12s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* Righe tabella dati — hover discreto, densità pensata per uso prolungato */
+.data-row {
+  transition: background-color 0.1s ease;
+}
+.data-row:hover {
+  background-color: #FAFBFC;
+}
+
+/* Focus visibile per navigazione da tastiera (accessibilità) */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #2B5D6B;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

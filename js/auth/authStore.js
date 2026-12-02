@@ -1,0 +1,162 @@
+import { reactive, readonly } from 'vue';
+import { API_BASE_URL } from '../config.js';
+
+// Stato reattivo condiviso da tutta l'app (un solo store, nessuna libreria esterna serve).
+const state = reactive({
+  accessToken: localStorage.getItem('geco_access_token') || null,
+  refreshToken: localStorage.getItem('geco_refresh_token') || null,
+  user: JSON.parse(localStorage.getItem('geco_user') || 'null'),
+});
+
+// Evita più refresh in parallelo se più chiamate falliscono con 401 nello stesso istante.
+let refreshPromise = null;
+
+function persist() {
+  if (state.accessToken) localStorage.setItem('geco_access_token', state.accessToken);
+  else localStorage.removeItem('geco_access_token');
+
+  if (state.refreshToken) localStorage.setItem('geco_refresh_token', state.refreshToken);
+  else localStorage.removeItem('geco_refresh_token');
+
+  if (state.user) localStorage.setItem('geco_user', JSON.stringify(state.user));
+  else localStorage.removeItem('geco_user');
+}
+
+function setSession({ access_token, refresh_token, user }) {
+  state.accessToken = access_token ?? state.accessToken;
+  state.refreshToken = refresh_token ?? state.refreshToken;
+  if (user) state.user = user;
+  persist();
+}
+
+function clearSession() {
+  state.accessToken = null;
+  state.refreshToken = null;
+  state.user = null;
+  persist();
+}
+
+/**
+ * Login — chiamata diretta (non passa dal client HTTP autenticato:
+ * qui non c'è ancora un token da allegare).
+ */
+async function login(username, password) {
+  const res = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+
+  const body = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    const err = new Error(body.error || 'Accesso non riuscito');
+    err.status = res.status;
+    throw err;
+  }
+
+  setSession(body);
+  return state.user;
+}
+
+/**
+ * Richiesta di recupero password. Il backend risponde sempre con successo,
+ * anche se l'email non è registrata, per non rivelarne l'esistenza.
+ */
+async function forgotPassword(email) {
+  const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(body.error || 'Richiesta non riuscita');
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+/**
+ * Imposta la nuova password con il token ricevuto via email (vale sia per il
+ * recupero password sia per il primo accesso di un nuovo utente).
+ */
+async function resetPassword(token, password, passwordConfirm) {
+  const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, password, password_confirm: passwordConfirm }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(body.error || 'Impossibile aggiornare la password');
+    err.status = res.status;
+    err.validation = body.validation || [];
+    throw err;
+  }
+  return body;
+}
+
+async function logout() {
+  try {
+    await fetch(`${API_BASE_URL}/auth/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${state.accessToken}` },
+    });
+  } catch {
+    // Anche se la chiamata fallisce (rete assente, token già scaduto), la sessione locale va chiusa comunque.
+  }
+  clearSession();
+}
+
+/**
+ * Rinnova access/refresh token. Usata internamente da api/http.js quando una chiamata
+ * autenticata risponde 401. Le chiamate concorrenti condividono la stessa promise.
+ */
+function refreshSession() {
+  if (!state.refreshToken) {
+    return Promise.reject(new Error('Nessun refresh token disponibile'));
+  }
+
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: state.refreshToken }),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Refresh token non valido o scaduto');
+        const body = await res.json();
+        setSession(body);
+        return state.accessToken;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
+
+function isAuthenticated() {
+  return !!state.accessToken;
+}
+
+/** Verifica se l'utente corrente ha uno dei ruoli indicati (utile per menu/permessi lato UI). */
+function hasRole(...roles) {
+  const groups = (state.user?.group || '').split(',').map((g) => g.trim());
+  return roles.some((r) => groups.includes(r));
+}
+
+export const authStore = {
+  state: readonly(state),
+  login,
+  forgotPassword,
+  resetPassword,
+  logout,
+  refreshSession,
+  clearSession,
+  isAuthenticated,
+  hasRole,
+};

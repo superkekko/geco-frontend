@@ -1,0 +1,14 @@
+# Header di sicurezza per il frontend statico (richiede mod_headers).
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    # Anti-clickjacking (da solo non rompe nulla: la CSP completa è descritta in SECURITY-AUDIT.md)
+    Header always set Content-Security-Policy "frame-ancestors 'none'"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
+</IfModule>
+
+Options -Indexes
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

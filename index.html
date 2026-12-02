@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it" data-theme="geco">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GECO</title>
+
+  <!-- Font: Space Grotesk (titoli), Inter (UI), JetBrains Mono (codici/dati) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind (CDN, nessuno step di build) -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink:      '#1B2430',
+            inksoft:  '#57636F',
+            paper:    '#F6F7F9',
+            surface:  '#FFFFFF',
+            border:   '#E2E6EA',
+            brand:    { DEFAULT: '#2B5D6B', dark: '#1E434D', light: '#DCEAEE' },
+            accent:   { DEFAULT: '#E8A33D', dark: '#C97F1E', light: '#FBEACB' },
+            success:  { DEFAULT: '#3F8F5F', light: '#E1F1E7' },
+            danger:   { DEFAULT: '#C1473A', light: '#F8E3E0' },
+            info:     { DEFAULT: '#3E7CB1', light: '#E1EDF6' },
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans:    ['Inter', 'sans-serif'],
+            mono:    ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(27,36,48,0.04), 0 1px 8px rgba(27,36,48,0.06)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Componenti riusabili definiti via @apply (supportato dalla build CDN di Tailwind) -->
+  <style type="text/tailwindcss">
+    @layer components {
+      .btn {
+        @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium
+               transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+      }
+      .btn-primary   { @apply bg-brand text-white hover:bg-brand-dark focus-visible:ring-brand; }
+      .btn-secondary { @apply bg-white text-ink border border-border hover:bg-paper focus-visible:ring-brand; }
+      .btn-danger    { @apply bg-danger text-white hover:opacity-90 focus-visible:ring-danger; }
+      .btn-ghost     { @apply text-inksoft hover:bg-paper hover:text-ink; }
+      .btn-sm        { @apply px-2.5 py-1 text-xs; }
+
+      .card {
+        @apply bg-surface border border-border rounded-xl shadow-card;
+      }
+
+      .field-label {
+        @apply block text-xs font-medium text-inksoft mb-1;
+      }
+      .field-input {
+        @apply w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink
+               placeholder:text-inksoft/60 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand;
+      }
+      .field-error {
+        @apply text-xs text-danger mt-1;
+      }
+
+      .code-chip {
+        @apply font-mono text-xs tracking-tight bg-paper border border-border rounded px-1.5 py-0.5 text-inksoft;
+      }
+
+      .nav-link {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70
+               hover:bg-white/10 hover:text-white transition-colors;
+      }
+      .nav-link-active {
+        @apply bg-white/10 text-white;
+      }
+    }
+  </style>
+
+  <!-- Tema, texture e dettagli non esprimibili con sole utility -->
+  <link rel="stylesheet" href="css/custom.css" />
+
+  <!-- Import map: Vue 3.5.46 e Vue Router 4.6.4 serviti da js/vendor (stessa origine, versione fissa:
+       niente più dipendenza da unpkg per il codice che gestisce i token di sessione) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "vue": "./js/vendor/vue.esm-browser.prod.js",
+        "vue-router": "./js/vendor/vue-router.esm-browser.prod.js"
+      }
+    }
+  </script>
+</head>
+<body class="bg-paper text-ink font-sans antialiased">
+  <div id="app"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

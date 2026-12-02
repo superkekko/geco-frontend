@@ -1,0 +1,98 @@
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import KpiCard from '../../components/dashboard/KpiCard.js';
+import BarChart from '../../components/dashboard/BarChart.js';
+
+// Dashboard "Progetti" (gruppi Project Manager, Project Supervisor).
+// Stesso componente per 'project' e 'prjSummary': la prop `supervisor` cambia
+// solo il sottotitolo, i dati arrivano già filtrati correttamente dal BE
+// (AccessService::getAccessibleIds distingue già i due ruoli).
+export default {
+  name: 'ProjectDashboard',
+  components: { KpiCard, BarChart },
+  props: {
+    data: { type: Object, required: true },
+    supervisor: { type: Boolean, default: false },
+  },
+  setup(props) {
+    const router = useRouter();
+
+    const toSeries = (chart) => (chart.statuses || []).map((status) => ({
+      name: status,
+      data: chart.data?.[status] || [],
+    }));
+
+    const taskSeries = computed(() => toSeries(props.data.taskChart));
+    const issueSeries = computed(() => toSeries(props.data.issueChart));
+
+    const marginSeries = computed(() => {
+      const m = props.data.margins;
+      if (!m || !m.labels?.length) return [];
+      return [
+        { name: 'Margine a budget', data: m.margin_bc },
+        { name: 'Margine YTD', data: m.margin_ytd },
+        { name: 'Margine YTG (stima a finire)', data: m.margin_ytg },
+      ];
+    });
+
+    // Al click su una colonna del grafico, apre il progetto corrispondente
+    // sulla tab indicata (i tre grafici condividono lo stesso ordine progetti/id
+    // del BE, quindi l'indice della colonna cliccata mappa direttamente su chart.ids[idx]).
+    function openProject(chart, idx, tab) {
+      const id = chart?.ids?.[idx];
+      if (!id) return;
+      router.push({ name: 'projects-detail', params: { id }, query: { tab } });
+    }
+
+    return { taskSeries, issueSeries, marginSeries, openProject };
+  },
+  template: /* html */ `
+    <div class="space-y-6">
+      <p v-if="supervisor" class="text-xs text-inksoft -mt-2">Vista di supervisione — tutti i progetti del team.</p>
+
+      <div>
+        <h2 class="text-sm font-medium text-inksoft mb-2">Task</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <KpiCard label="Aperti" :value="data.task.open" />
+          <KpiCard label="In ritardo" :value="data.task.overdue" />
+          <KpiCard label="Chiusi" :value="data.task.closed" />
+          <KpiCard label="% puntualità" :value="data.task.rate + '%'" />
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-medium text-inksoft mb-2">Issue</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <KpiCard label="Aperte" :value="data.issue.open" />
+          <KpiCard label="In ritardo" :value="data.issue.overdue" />
+          <KpiCard label="Chiuse" :value="data.issue.closed" />
+          <KpiCard label="% puntualità" :value="data.issue.rate + '%'" />
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h2 class="text-sm font-medium text-ink mb-3">Task per progetto</h2>
+        <BarChart
+          :labels="data.taskChart.labels" :series="taskSeries" stacked clickable
+          @bar-click="idx => openProject(data.taskChart, idx, 'tasks')"
+        />
+      </div>
+
+      <div class="card p-4">
+        <h2 class="text-sm font-medium text-ink mb-3">Issue per progetto</h2>
+        <BarChart
+          :labels="data.issueChart.labels" :series="issueSeries" stacked clickable
+          @bar-click="idx => openProject(data.issueChart, idx, 'issues')"
+        />
+      </div>
+
+      <div v-if="marginSeries.length" class="card p-4">
+        <h2 class="text-sm font-medium text-ink mb-3">Marginalità progetti</h2>
+        <BarChart
+          :labels="data.margins.labels" :series="marginSeries" :value-formatter="v => v + '%'" clickable
+          @bar-click="idx => openProject(data.margins, idx, 'economics')"
+        />
+      </div>
+    </div>
+  `,
+};

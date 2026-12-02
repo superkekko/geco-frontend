@@ -1,0 +1,198 @@
+import { reactive, watch, ref } from 'vue';
+import Modal from '../../components/Modal.js';
+import ConfirmDialog from '../../components/ConfirmDialog.js';
+import { invoicesApi, IVA_RATES } from '../../api/invoices.js';
+import { projectsApi } from '../../api/projects.js';
+import { ApiError } from '../../api/http.js';
+
+const EMPTY_FORM = () => ({
+  id_progetto: '', codice: '', descrizione: '', quantita: '', importo_unitario: '',
+  aliquota_iva: 22, imponibile: '', sconto: '', imposta: '',
+});
+
+function toNumber(v) {
+  if (v === '' || v === null || v === undefined) return null;
+  const n = parseFloat(String(v).replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
+export default {
+  name: 'InvoiceRowModal',
+  components: { Modal, ConfirmDialog },
+  props: {
+    open: { type: Boolean, default: false },
+    invoiceId: { type: Number, required: true },
+    row: { type: Object, default: null }, // se presente => modalità modifica
+  },
+  emits: ['close', 'saved', 'deleted'],
+  setup(props, { emit }) {
+    const form = reactive(EMPTY_FORM());
+    const errors = ref([]);
+    const saving = ref(false);
+    const isEdit = ref(false);
+    const projects = ref([]);
+    const showDelete = ref(false);
+    const deleting = ref(false);
+
+    watch(() => props.open, async (open) => {
+      if (!open) return;
+      errors.value = [];
+      isEdit.value = !!props.row;
+      Object.assign(form, EMPTY_FORM(), props.row ? {
+        id_progetto: props.row.id_progetto || '',
+        codice: props.row.codice || '',
+        descrizione: props.row.descrizione,
+        quantita: props.row.quantita ?? '',
+        importo_unitario: props.row.importo_unitario ?? '',
+        aliquota_iva: props.row.aliquota_iva ?? 22,
+        imponibile: props.row.imponibile ?? '',
+        sconto: props.row.sconto ?? '',
+        imposta: props.row.imposta ?? '',
+      } : {});
+      projects.value = await projectsApi.listAll();
+    });
+
+    // Auto-calcolo imponibile da quantità × unitario (stessa logica della vecchia modale)
+    watch([() => form.quantita, () => form.importo_unitario], () => {
+      const q = toNumber(form.quantita);
+      const u = toNumber(form.importo_unitario);
+      if (q !== null && u !== null) {
+        form.imponibile = (q * u).toFixed(2);
+      }
+    });
+
+    // Auto-calcolo imposta da (imponibile - sconto) × aliquota%
+    watch([() => form.imponibile, () => form.sconto, () => form.aliquota_iva], () => {
+      const imp = toNumber(form.imponibile);
+      if (imp === null) return;
+      const sconto = toNumber(form.sconto) || 0;
+      form.imposta = (((imp - sconto) * Number(form.aliquota_iva)) / 100).toFixed(2);
+    });
+
+    async function save() {
+      errors.value = [];
+      if (!form.id_progetto) { errors.value = ['La commessa/progetto è obbligatoria']; return; }
+      if (!form.descrizione.trim()) { errors.value = ['La descrizione è obbligatoria']; return; }
+      if (toNumber(form.imponibile) === null) { errors.value = ["L'imponibile deve essere un numero"]; return; }
+
+      saving.value = true;
+      try {
+        const payload = {
+          id_progetto: Number(form.id_progetto),
+          descrizione: form.descrizione,
+          aliquota_iva: Number(form.aliquota_iva),
+          imponibile: form.imponibile,
+        };
+        if (form.codice) payload.codice = form.codice;
+        if (form.quantita !== '') payload.quantita = form.quantita;
+        if (form.importo_unitario !== '') payload.importo_unitario = form.importo_unitario;
+        if (form.sconto !== '') payload.sconto = form.sconto;
+        if (form.imposta !== '') payload.imposta = form.imposta;
+
+        const result = isEdit.value
+          ? await invoicesApi.editRow(props.invoiceId, props.row.id, payload)
+          : await invoicesApi.addRow(props.invoiceId, payload);
+        emit('saved', result);
+      } catch (e) {
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+      } finally {
+        saving.value = false;
+      }
+    }
+
+    async function confirmDelete() {
+      deleting.value = true;
+      try {
+        const result = await invoicesApi.deleteRow(props.invoiceId, props.row.id);
+        showDelete.value = false;
+        emit('deleted', result);
+      } catch (e) {
+        errors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        showDelete.value = false;
+      } finally {
+        deleting.value = false;
+      }
+    }
+
+    return { form, errors, saving, isEdit, projects, IVA_RATES, showDelete, deleting, save, confirmDelete };
+  },
+  template: /* html */ `
+    <Modal :open="open" :title="isEdit ? 'Modifica riga' : 'Nuova riga'" size="lg" @close="$emit('close')">
+      <div class="space-y-3">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="field-label">Commessa / Progetto *</label>
+            <select v-model="form.id_progetto" class="field-input">
+              <option value="" disabled>Seleziona un progetto</option>
+              <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.codice }} — {{ p.nome }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Codice</label>
+            <input v-model="form.codice" type="text" maxlength="4" class="field-input font-mono" placeholder="0000" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Descrizione *</label>
+          <input v-model="form.descrizione" type="text" class="field-input" />
+        </div>
+
+        <div class="grid grid-cols-4 gap-3">
+          <div>
+            <label class="field-label">Quantità</label>
+            <NumericInput v-model="form.quantita" :decimals="0" placeholder="0" />
+          </div>
+          <div>
+            <label class="field-label">Importo unitario</label>
+            <NumericInput v-model="form.importo_unitario" :decimals="2" placeholder="0" />
+          </div>
+          <div>
+            <label class="field-label">Aliquota IVA</label>
+            <select v-model.number="form.aliquota_iva" class="field-input">
+              <option v-for="r in IVA_RATES" :key="r" :value="r">{{ r }}%</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Sconto</label>
+            <NumericInput v-model="form.sconto" :decimals="2" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label">Imponibile * <span class="text-inksoft font-normal">(auto se quantità+unitario)</span></label>
+            <NumericInput v-model="form.imponibile" :decimals="2" placeholder="0" />
+          </div>
+          <div>
+            <label class="field-label">Imposta <span class="text-inksoft font-normal">(auto da imponibile-sconto × iva)</span></label>
+            <NumericInput v-model="form.imposta" :decimals="2" placeholder="0" />
+          </div>
+        </div>
+
+        <ul v-if="errors.length" class="space-y-0.5">
+          <li v-for="(err, i) in errors" :key="i" class="field-error">{{ err }}</li>
+        </ul>
+      </div>
+
+      <template #footer>
+        <button v-if="isEdit" class="btn btn-danger mr-auto" @click="showDelete = true">Elimina</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-primary" @click="save" :disabled="saving">
+          {{ saving ? 'Salvataggio…' : 'Salva' }}
+        </button>
+      </template>
+    </Modal>
+
+    <ConfirmDialog
+      :open="showDelete"
+      title="Eliminare la riga?"
+      message="L'operazione non è reversibile."
+      confirm-label="Elimina"
+      danger
+      :loading="deleting"
+      @confirm="confirmDelete"
+      @close="showDelete = false"
+    />
+  `,
+};
