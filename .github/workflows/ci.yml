@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Controllo sintassi JS e sink XSS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Sintassi di tutti i moduli JS (esclusi quelli di terze parti)
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            node --input-type=module --check < "$f" || { echo "Errore in $f"; fail=1; }
+          done < <(find js -name '*.js' -not -path 'js/vendor/*')
+          exit $fail
+      - name: Nessun v-html / innerHTML / eval nel codice applicativo
+        run: |
+          if grep -rnE "v-html|innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function" js index.html --include=*.js --include=*.html --exclude-dir=vendor; then
+            echo "Trovato un sink XSS potenziale: verificare e, se voluto, escluderlo esplicitamente"; exit 1
+          fi
