@@ -1,6 +1,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { notificationsApi } from '../api/notifications.js';
+import { localeTag } from '../i18n/index.js';
 
 function toRoutePath(link) {
   if (!link) return null;
@@ -16,7 +17,7 @@ function dateLabel(iso) {
 
   if (sameDay(d, today)) return 'Oggi';
   if (sameDay(d, yesterday)) return 'Ieri';
-  return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(localeTag(), { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
 // Pagina completa notifiche, raggruppate per data.

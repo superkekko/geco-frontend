@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import ConfirmDialog from './ConfirmDialog.js';
+import { localeTag } from '../i18n/index.js';
 
 /**
  * Elenco note con aggiunta/modifica/eliminazione — pattern identico su
@@ -59,7 +60,7 @@ export default {
     function formatDate(iso) {
       if (!iso) return '';
       const d = new Date(iso.replace(' ', 'T'));
-      return d.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleString(localeTag(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
 
     return {

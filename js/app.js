@@ -1,6 +1,7 @@
 import { createApp, computed } from 'vue';
 import { router } from './router.js';
 import AppShell from './layout/AppShell.js';
+import { i18n } from './i18n/index.js';
 import NumericInput from './components/NumericInput.js'; // 1. Importa il componente
 
 const App = {
@@ -21,4 +22,4 @@ const app = createApp(App);
 
 app.component('NumericInput', NumericInput); // 2. Registrazione globale
 
-app.use(router).mount('#app');
+app.use(i18n).use(router).mount('#app');

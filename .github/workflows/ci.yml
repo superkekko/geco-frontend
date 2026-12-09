@@ -29,3 +29,5 @@ jobs:
           if grep -rnE "v-html|innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function" js index.html --include=*.js --include=*.html --exclude-dir=vendor; then
             echo "Trovato un sink XSS potenziale: verificare e, se voluto, escluderlo esplicitamente"; exit 1
           fi
+      - name: Traduzioni complete (stesse chiavi in tutte le lingue)
+        run: node tests/i18n-check.mjs

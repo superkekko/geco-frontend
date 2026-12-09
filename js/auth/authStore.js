@@ -1,5 +1,6 @@
 import { reactive, readonly } from 'vue';
 import { API_BASE_URL } from '../config.js';
+import { setLocale } from '../i18n/index.js';
 
 // Stato reattivo condiviso da tutta l'app (un solo store, nessuna libreria esterna serve).
 const state = reactive({
@@ -7,6 +8,9 @@ const state = reactive({
   refreshToken: localStorage.getItem('geco_refresh_token') || null,
   user: JSON.parse(localStorage.getItem('geco_user') || 'null'),
 });
+
+// All'avvio dell'app la lingua dell'utente già loggato ha la precedenza sulla scelta del browser.
+if (state.user?.lang) setLocale(state.user.lang);
 
 // Evita più refresh in parallelo se più chiamate falliscono con 401 nello stesso istante.
 let refreshPromise = null;
@@ -25,8 +29,20 @@ function persist() {
 function setSession({ access_token, refresh_token, user }) {
   state.accessToken = access_token ?? state.accessToken;
   state.refreshToken = refresh_token ?? state.refreshToken;
-  if (user) state.user = user;
+  if (user) {
+    state.user = user;
+    if (user.lang) setLocale(user.lang); // da qui in poi vale la lingua del profilo
+  }
   persist();
+}
+
+/** Dopo il salvataggio del profilo: aggiorna lingua dell'utente in sessione e interfaccia. */
+function setUserLang(lang) {
+  if (state.user) {
+    state.user = { ...state.user, lang };
+    persist();
+  }
+  setLocale(lang);
 }
 
 function clearSession() {
@@ -157,6 +173,7 @@ export const authStore = {
   logout,
   refreshSession,
   clearSession,
+  setUserLang,
   isAuthenticated,
   hasRole,
 };

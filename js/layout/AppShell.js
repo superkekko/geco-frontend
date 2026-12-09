@@ -1,33 +1,34 @@
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { authStore } from '../auth/authStore.js';
+import { t } from '../i18n/index.js';
 import NotificationBell from '../components/NotificationBell.js';
 
 const NAV_ITEMS = [
   // superadminOk: visibile anche a SuperAdmin pur senza un elenco esplicito
   // di ruoli (unico vero caso "universale": la Dashboard, che ognuno vede
   // nella propria versione — vedi DashboardView.js).
-  { to: '/', label: 'Dashboard', icon: '▦', superadminOk: true },
-  { to: '/clients', label: 'Clienti', icon: '◧' , roles: ['Admin', 'Accounting', 'Seller', 'Seller Supervisor'] },
-  { to: '/projects', label: 'Progetti', icon: '◨' , roles: ['Admin', 'Project Manager', 'Tech Leader', 'Project Supervisor', 'Seller', 'Seller Supervisor'] },
-  { to: '/tasks', label: 'Task', icon: '▧' , roles: ['Admin',  'Project Manager', 'Tech Leader', 'Project Supervisor', 'Seller', 'User'] },
-  { to: '/issues', label: 'Issue', icon: '▨' , roles: ['Admin', 'Project Manager', 'Tech Leader', 'Project Supervisor', 'Seller', 'User'] },
-  { to: '/quotations', label: 'Preventivi', icon: '◈' , roles: ['Admin', 'Seller', 'Seller Supervisor'] },
-  { to: '/employees', label: 'Dipendenti', icon: '◍' , roles: ['Admin', 'Human Resource'] },
-  { to: '/users', label: 'Utenti', icon: '◔' , roles: ['Admin', 'SuperAdmin']},
+  { to: '/', key: 'dashboard', icon: '▦', superadminOk: true },
+  { to: '/clients', key: 'clients', icon: '◧' , roles: ['Admin', 'Accounting', 'Seller', 'Seller Supervisor'] },
+  { to: '/projects', key: 'projects', icon: '◨' , roles: ['Admin', 'Project Manager', 'Tech Leader', 'Project Supervisor', 'Seller', 'Seller Supervisor'] },
+  { to: '/tasks', key: 'tasks', icon: '▧' , roles: ['Admin',  'Project Manager', 'Tech Leader', 'Project Supervisor', 'Seller', 'User'] },
+  { to: '/issues', key: 'issues', icon: '▨' , roles: ['Admin', 'Project Manager', 'Tech Leader', 'Project Supervisor', 'Seller', 'User'] },
+  { to: '/quotations', key: 'quotations', icon: '◈' , roles: ['Admin', 'Seller', 'Seller Supervisor'] },
+  { to: '/employees', key: 'employees', icon: '◍' , roles: ['Admin', 'Human Resource'] },
+  { to: '/users', key: 'users', icon: '◔' , roles: ['Admin', 'SuperAdmin']},
   // Timesheet: nessun elenco esplicito -> visibile a tutte le company
   // (ogni ruolo logga ore), MAI a SuperAdmin — vedi la regola di default
   // qui sotto in visibleNavItems, evita di dover elencare "tutti i ruoli
   // tranne SuperAdmin" ogni volta che serve una pagina così.
-  { to: '/timesheets', label: 'Timesheet', icon: '▥' },
-  { to: '/schedule', label: 'Pianificazione', icon: '▦' , roles: ['Admin', 'Project Manager', 'Tech Leader', 'Project Supervisor']},
-  { to: '/invoices', label: 'Fatture', icon: '▤' , roles: ['Admin', 'Seller', 'Seller Supervisor', 'Accounting', 'SuperAdmin'] },
+  { to: '/timesheets', key: 'timesheets', icon: '▥' },
+  { to: '/schedule', key: 'schedule', icon: '▦' , roles: ['Admin', 'Project Manager', 'Tech Leader', 'Project Supervisor']},
+  { to: '/invoices', key: 'invoices', icon: '▤' , roles: ['Admin', 'Seller', 'Seller Supervisor', 'Accounting', 'SuperAdmin'] },
   // Company: visibile solo a chi ha davvero accesso (Admin/SuperAdmin/Accounting) —
   // gli altri ruoli otterrebbero comunque 403 dal BE, meglio non mostrarla.
-  { to: '/company', label: 'Company', icon: '◎', roles: ['Admin', 'SuperAdmin', 'Accounting'] },
+  { to: '/company', key: 'company', icon: '◎', roles: ['Admin', 'SuperAdmin', 'Accounting'] },
   // Strumenti (export/import): stesso permesso lato BE, solo Admin/SuperAdmin (non Accounting).
-  { to: '/tools', label: 'Strumenti', icon: '⚙', roles: ['Admin', 'SuperAdmin'] },
-  { to: '/cron', label: 'Cron', icon: '⏱', roles: ['SuperAdmin'] },
+  { to: '/tools', key: 'tools', icon: '⚙', roles: ['Admin', 'SuperAdmin'] },
+  { to: '/cron', key: 'cron', icon: '⏱', roles: ['SuperAdmin'] },
 ];
 
 export default {
@@ -49,7 +50,7 @@ export default {
         // Evita di dover elencare "tutti i ruoli tranne SuperAdmin" a mano
         // ogni volta che serve restringere una pagina così.
         return !authStore.hasRole('SuperAdmin');
-      })
+      }).map((item) => ({ ...item, label: t('nav.' + item.key) }))
     );
 
     function isActive(to) {
@@ -114,7 +115,7 @@ export default {
           <span class="font-display font-bold text-lg tracking-tight">GECO</span>
           <button
             class="md:hidden w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/80"
-            aria-label="Chiudi menu"
+            :aria-label="$t('common.closeMenu')"
             @click="mobileNavOpen = false"
           >✕</button>
         </div>
@@ -138,7 +139,7 @@ export default {
         <header class="h-14 shrink-0 border-b border-border bg-surface flex items-center justify-between md:justify-end px-4 sm:px-6 gap-3">
           <button
             class="md:hidden w-9 h-9 -ml-1 rounded-lg hover:bg-paper flex items-center justify-center text-ink"
-            aria-label="Apri menu"
+            :aria-label="$t('common.openMenu')"
             @click="mobileNavOpen = true"
           >☰</button>
 
@@ -174,7 +175,7 @@ export default {
                       <path d="M5 19.5c1.4-3.3 4-5 7-5s5.6 1.7 7 5" />
                     </svg>
                   </span>
-                  <span>Profilo</span>
+                  <span>{{ $t('shell.profile') }}</span>
                 </button>
                 <button
                   type="button"
@@ -182,7 +183,7 @@ export default {
                   @click="onLogout"
                 >
                   <span class="w-4 text-center">⏻</span>
-                  <span>Esci</span>
+                  <span>{{ $t('shell.logout') }}</span>
                 </button>
               </div>
             </div>

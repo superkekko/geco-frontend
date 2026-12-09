@@ -2,6 +2,7 @@ import { ref, onMounted } from 'vue';
 import { cronApi } from '../../api/cron.js';
 import { ApiError } from '../../api/http.js';
 import StatusBadge from '../../components/StatusBadge.js';
+import { localeTag } from '../../i18n/index.js';
 
 const STATUS_TONES = { idle: 'neutral', running: 'info', ok: 'success', error: 'danger' };
 
@@ -53,7 +54,7 @@ export default {
 
     function formatDate(iso) {
       if (!iso) return '—';
-      return new Date(iso.replace(' ', 'T')).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+      return new Date(iso.replace(' ', 'T')).toLocaleString(localeTag(), { dateStyle: 'short', timeStyle: 'short' });
     }
 
     return { jobs, loading, runningKey, togglingKey, runResult, STATUS_TONES, toggle, runNow, formatDate };
