@@ -41,13 +41,13 @@ export default {
     <div class="space-y-3">
       <div class="flex gap-2">
         <select v-model="selected" class="field-input" :disabled="busy || !availableUsers.length">
-          <option value="">{{ availableUsers.length ? 'Aggiungi osservatore…' : 'Tutti gli utenti sono già osservatori' }}</option>
+          <option value="">{{ availableUsers.length ? $t('watchers.add') : $t('watchers.allWatching') }}</option>
           <option v-for="u in availableUsers" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
         </select>
-        <button class="btn btn-primary" :disabled="busy || !selected" @click="addSelected">Aggiungi</button>
+        <button class="btn btn-primary" :disabled="busy || !selected" @click="addSelected">{{ $t('common.add') }}</button>
       </div>
 
-      <p v-if="!watchers.length" class="text-sm text-inksoft">Nessun osservatore.</p>
+      <p v-if="!watchers.length" class="text-sm text-inksoft">{{ $t('watchers.none') }}</p>
 
       <ul v-else class="flex flex-wrap gap-2">
         <li

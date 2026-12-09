@@ -1,6 +1,7 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { notificationsApi } from '../api/notifications.js';
+import { t } from '../i18n/index.js';
 
 // Campanella notifiche nell'header.
 // Polling semplice per l'unread count (nessun websocket nel progetto),
@@ -10,12 +11,12 @@ const POLL_MS = 60_000;
 function timeAgo(iso) {
   const diffMs = Date.now() - new Date(iso.replace(' ', 'T')).getTime();
   const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 1) return 'ora';
-  if (minutes < 60) return `${minutes} min fa`;
+  if (minutes < 1) return t('notifications.now');
+  if (minutes < 60) return t('notifications.minutesAgo', { n: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h fa`;
+  if (hours < 24) return t('notifications.hoursAgo', { n: hours });
   const days = Math.floor(hours / 24);
-  return `${days} g fa`;
+  return t('notifications.daysAgo', { n: days });
 }
 
 function toRoutePath(link) {
@@ -85,7 +86,7 @@ export default {
   },
   template: /* html */ `
     <div class="relative">
-      <button class="relative w-9 h-9 rounded-full hover:bg-paper flex items-center justify-center text-inksoft" @click="toggle" aria-label="Notifiche">
+      <button class="relative w-9 h-9 rounded-full hover:bg-paper flex items-center justify-center text-inksoft" @click="toggle" :aria-label="$t('notifications.title')">
         <svg viewBox="0 0 24 24" class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 9.5a6 6 0 0 1 12 0c0 4.2 1.2 5.6 2 6.5H4c.8-.9 2-2.3 2-6.5Z" />
           <path d="M10.3 19.5a1.9 1.9 0 0 0 3.4 0" />
@@ -99,13 +100,13 @@ export default {
 
       <div v-if="open" class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-surface border border-border rounded-lg shadow-lg z-20 overflow-hidden">
         <div class="flex items-center justify-between px-3 py-2 border-b border-border">
-          <span class="text-sm font-medium text-ink">Notifiche</span>
-          <button v-if="unread > 0" class="text-xs text-brand hover:underline" @click="markAllRead">Segna tutte come lette</button>
+          <span class="text-sm font-medium text-ink">{{ $t('notifications.title') }}</span>
+          <button v-if="unread > 0" class="text-xs text-brand hover:underline" @click="markAllRead">{{ $t('notifications.markAllRead') }}</button>
         </div>
 
         <div class="max-h-96 overflow-y-auto">
-          <p v-if="loading" class="text-sm text-inksoft text-center py-6">Caricamento…</p>
-          <p v-else-if="!items.length" class="text-sm text-inksoft text-center py-6">Nessuna notifica.</p>
+          <p v-if="loading" class="text-sm text-inksoft text-center py-6">{{ $t('common.loading') }}</p>
+          <p v-else-if="!items.length" class="text-sm text-inksoft text-center py-6">{{ $t('notifications.empty') }}</p>
           <button
             v-for="item in items" :key="item.id"
             class="w-full text-left px-3 py-2.5 border-b border-border last:border-0 hover:bg-paper flex gap-2"
@@ -121,7 +122,7 @@ export default {
         </div>
 
         <router-link to="/notifications" class="block text-center text-xs text-brand hover:underline py-2 border-t border-border" @click="close">
-          Vedi tutte
+          {{ $t('notifications.viewAll') }}
         </router-link>
       </div>
     </div>

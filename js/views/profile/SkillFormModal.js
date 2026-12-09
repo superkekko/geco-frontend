@@ -2,15 +2,16 @@ import { reactive, watch, ref, computed } from 'vue';
 import Modal from '../../components/Modal.js';
 import { usersApi } from '../../api/users.js';
 import { ApiError } from '../../api/http.js';
+import { t } from '../../i18n/index.js';
 
 // Un solo modal per le 3 tipologie di user_skill (vedi UserService::skillFields
 // nel BE) — i campi mostrati cambiano in base a `type`.
 const EMPTY_FORM = () => ({ nome: '', descrizione: '', data_inizio: '', data_scadenza: '', livello: '' });
 
 const TYPE_META = {
-  studi: { title: 'Titolo di studio', nomeLabel: 'Titolo', nomePlaceholder: 'es. Laurea in Ingegneria Informatica' },
-  cert:  { title: 'Certificazione',    nomeLabel: 'Nome',   nomePlaceholder: 'es. AWS Certified Solutions Architect' },
-  skill: { title: 'Competenza',        nomeLabel: 'Nome',   nomePlaceholder: 'es. PHP, Vue.js, Project Management' },
+  studi: { title: 'skillForm.typeStudy', nomeLabel: 'skillForm.titleLabel', nomePlaceholder: 'skillForm.studyPlaceholder' },
+  cert:  { title: 'skillForm.typeCert',  nomeLabel: 'skillForm.nameLabel', nomePlaceholder: 'skillForm.certPlaceholder' },
+  skill: { title: 'skillForm.typeSkill', nomeLabel: 'skillForm.nameLabel', nomePlaceholder: 'skillForm.skillPlaceholder' },
 };
 
 const SKILL_LEVELS = ['Base', 'Intermedio', 'Avanzato', 'Esperto'];
@@ -41,7 +42,7 @@ export default {
 
     async function save() {
       if (!form.nome.trim()) {
-        errors.value = ['Il nome è obbligatorio'];
+        errors.value = [t('skillForm.nameRequired')];
         return;
       }
       errors.value = [];
@@ -52,7 +53,7 @@ export default {
           : await usersApi.createSkill(props.type, form);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? [e.message] : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -61,33 +62,33 @@ export default {
     return { form, errors, saving, isEdit, meta, SKILL_LEVELS, save };
   },
   template: /* html */ `
-    <Modal :open="open" :title="(isEdit ? 'Modifica — ' : 'Nuovo — ') + meta.title" size="sm" @close="$emit('close')">
+    <Modal :open="open" :title="(isEdit ? $t('skillForm.editPrefix') : $t('skillForm.newPrefix')) + $t(meta.title)" size="sm" @close="$emit('close')">
       <div class="space-y-3">
         <div>
-          <label class="field-label">{{ meta.nomeLabel }} *</label>
-          <input v-model="form.nome" type="text" :placeholder="meta.nomePlaceholder" class="field-input" />
+          <label class="field-label">{{ $t(meta.nomeLabel) }} *</label>
+          <input v-model="form.nome" type="text" :placeholder="$t(meta.nomePlaceholder)" class="field-input" />
         </div>
 
         <div v-if="type === 'studi'">
-          <label class="field-label">Descrizione</label>
-          <input v-model="form.descrizione" type="text" placeholder="es. Università di Bologna" class="field-input" />
+          <label class="field-label">{{ $t('skillForm.description') }}</label>
+          <input v-model="form.descrizione" type="text" :placeholder="$t('skillForm.descriptionPlaceholder')" class="field-input" />
         </div>
 
         <div v-if="type === 'skill'">
-          <label class="field-label">Livello</label>
+          <label class="field-label">{{ $t('skillForm.level') }}</label>
           <select v-model="form.livello" class="field-input">
             <option value="">—</option>
-            <option v-for="l in SKILL_LEVELS" :key="l" :value="l">{{ l }}</option>
+            <option v-for="l in SKILL_LEVELS" :key="l" :value="l">{{ $t('skillLevels.' + l) }}</option>
           </select>
         </div>
 
         <div v-if="type === 'studi' || type === 'cert'" class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Data conseguimento</label>
+            <label class="field-label">{{ $t('skillForm.obtainedOn') }}</label>
             <input v-model="form.data_inizio" type="date" class="field-input" />
           </div>
           <div v-if="type === 'cert'">
-            <label class="field-label">Scadenza</label>
+            <label class="field-label">{{ $t('skillForm.expiry') }}</label>
             <input v-model="form.data_scadenza" type="date" class="field-input" />
           </div>
         </div>
@@ -98,9 +99,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>
