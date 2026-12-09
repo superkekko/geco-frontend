@@ -7,7 +7,7 @@ import ConfirmDialog from '../../components/ConfirmDialog.js';
 import InvoiceFormModal from './InvoiceFormModal.js';
 import InvoiceRowModal from './InvoiceRowModal.js';
 import { ApiError } from '../../api/http.js';
-import { localeTag } from '../../i18n/index.js';
+import { formatMoney } from '../../utils/format.js';
 
 const TABS = [
   { key: 'info', label: 'Informazioni' },
@@ -127,7 +127,7 @@ export default {
 
     function formatCurrency(value) {
       if (value === null || value === undefined || value === '') return '—';
-      return Number(value).toLocaleString(localeTag(), { style: 'currency', currency: 'EUR' });
+      return formatMoney(value, invoice.value?.valuta);
     }
     
     // Funzioni helper per la formattazione dei codici in etichette descrittive
@@ -188,7 +188,9 @@ export default {
             :disabled="downloadingPdf"
             @click="downloadPdf"
           >{{ downloadingPdf ? 'Download…' : 'PDF' }}</button>
+          <!-- XML SDI: solo per le fatture emesse in profilo italiano (le company en hanno solo il PDF) -->
           <button
+            v-if="(invoice.lingua || 'it') === 'it'"
             class="btn btn-secondary"
             :disabled="downloadingXml"
             @click="downloadXml"

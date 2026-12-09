@@ -7,7 +7,7 @@ import PaginationBar from '../../components/PaginationBar.js';
 import StatusBadge from '../../components/StatusBadge.js';
 import QuotationFormModal from './QuotationFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
-import { localeTag } from '../../i18n/index.js';
+import { formatMoney } from '../../utils/format.js';
 
 const COLUMNS = [
   { key: 'codice', label: 'Codice', mono: true },
@@ -49,7 +49,7 @@ export default {
 
     function formatCurrency(value) {
       if (value === null || value === undefined || value === '') return '—';
-      return Number(value).toLocaleString(localeTag(), { style: 'currency', currency: 'EUR' });
+      return formatMoney(value);
     }
 
     return {

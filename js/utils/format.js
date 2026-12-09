@@ -4,8 +4,26 @@
 
 import { localeTag } from '../i18n/index.js';
 
-export function formatCurrency(value) {
-  return Number(value || 0).toLocaleString(localeTag(), { style: 'currency', currency: 'EUR' });
+import { authStore } from '../auth/authStore.js';
+
+// Valuta della company dell'utente (EUR o USD; vedi company.valuta). Le fatture usano invece
+// la valuta registrata sulla fattura all'emissione (invoice.valuta).
+export function companyCurrency() {
+  return authStore.state.user?.company_currency || 'EUR';
+}
+
+export function currencySymbol(currency) {
+  const parts = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: currency || companyCurrency() }).formatToParts(0);
+  return parts.find((p) => p.type === 'currency')?.value || '';
+}
+
+/** Importo in valuta; `currency` omesso = valuta della company dell'utente. */
+export function formatMoney(value, currency) {
+  return Number(value).toLocaleString(localeTag(), { style: 'currency', currency: currency || companyCurrency() });
+}
+
+export function formatCurrency(value, currency) {
+  return formatMoney(value || 0, currency);
 }
 
 export function formatNumber(value, decimals = 0) {

@@ -36,6 +36,14 @@ function setSession({ access_token, refresh_token, user }) {
   persist();
 }
 
+/** Dopo la modifica del profilo della propria company: aggiorna lingua documenti e valuta in sessione. */
+function setCompanyProfile(lang, currency) {
+  if (state.user) {
+    state.user = { ...state.user, company_lang: lang, company_currency: currency };
+    persist();
+  }
+}
+
 /** Dopo il salvataggio del profilo: aggiorna lingua dell'utente in sessione e interfaccia. */
 function setUserLang(lang) {
   if (state.user) {
@@ -174,6 +182,7 @@ export const authStore = {
   refreshSession,
   clearSession,
   setUserLang,
+  setCompanyProfile,
   isAuthenticated,
   hasRole,
 };
