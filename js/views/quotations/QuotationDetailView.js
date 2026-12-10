@@ -10,10 +10,10 @@ import ProjectFormModal from '../projects/ProjectFormModal.js';
 import { formatMoney } from '../../utils/format.js';
 
 const TABS = [
-  { key: 'info', label: 'Informazioni' },
-  { key: 'activities', label: 'Attività' },
-  { key: 'notes', label: 'Note' },
-  { key: 'files', label: 'Allegati' },
+  { key: 'info', labelKey: 'common.info' },
+  { key: 'activities', labelKey: 'quotations.activities' },
+  { key: 'notes', labelKey: 'common.notes' },
+  { key: 'files', labelKey: 'common.files' },
 ];
 
 export default {
@@ -155,12 +155,12 @@ export default {
     };
   },
   template: /* html */ `
-    <div v-if="loading" class="text-sm text-inksoft">Caricamento…</div>
+    <div v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</div>
 
     <div v-else-if="quotation">
       <div class="flex items-start justify-between mb-6">
         <div>
-          <router-link to="/quotations" class="text-sm text-inksoft hover:text-brand">← Preventivi</router-link>
+          <router-link to="/quotations" class="text-sm text-inksoft hover:text-brand">{{ $t('quotations.back') }}</router-link>
           <div class="flex items-center gap-3 mt-1">
             <h1 class="font-display font-semibold text-xl text-ink">{{ quotation.nome }}</h1>
             <StatusBadge :status="quotation.stato" />
@@ -177,11 +177,11 @@ export default {
             :value="quotation.stato"
             @change="onChangeStatus($event.target.value)"
           >
-            <option v-for="s in QUOTATION_STATUSES" :key="s" :value="s">{{ s }}</option>
+            <option v-for="s in QUOTATION_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
           </select>
-          <button v-if="isWon" class="btn btn-primary" @click="showCreateProject = true">Crea progetto</button>
-          <button class="btn btn-secondary" @click="showEdit = true">Modifica</button>
-          <button class="btn btn-danger" @click="showDelete = true">Elimina</button>
+          <button v-if="isWon" class="btn btn-primary" @click="showCreateProject = true">{{ $t('quotations.createProject') }}</button>
+          <button class="btn btn-secondary" @click="showEdit = true">{{ $t('common.edit') }}</button>
+          <button class="btn btn-danger" @click="showDelete = true">{{ $t('common.delete') }}</button>
         </div>
       </div>
 
@@ -191,20 +191,20 @@ export default {
           class="pb-2.5 text-sm font-medium border-b-2 -mb-px transition-colors"
           :class="activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-inksoft hover:text-ink'"
           @click="activeTab = tab.key"
-        >{{ tab.label }}</button>
+        >{{ $t(tab.labelKey) }}</button>
       </div>
 
       <!-- Tab: Informazioni -->
       <div v-if="activeTab === 'info'" class="card p-5 max-w-xl">
         <dl class="grid grid-cols-2 gap-y-3 text-sm">
-          <dt class="text-inksoft">Cliente</dt><dd>{{ quotation.intestazione }}</dd>
-          <dt class="text-inksoft">Assegnatario</dt><dd>{{ quotation.assegnatario_nome || quotation.assegnatario || '—' }}</dd>
-          <dt class="text-inksoft">Importo</dt><dd>{{ formatCurrency(quotation.importo) }}</dd>
-          <dt class="text-inksoft">Affidabilità</dt><dd>{{ formatPercent(quotation.affidabilita) }}</dd>
-          <dt class="text-inksoft">Data chiusura prevista</dt><dd>{{ quotation.data_chiusura || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('common.client') }}</dt><dd>{{ quotation.intestazione }}</dd>
+          <dt class="text-inksoft">{{ $t('common.assignee') }}</dt><dd>{{ quotation.assegnatario_nome || quotation.assegnatario || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('common.amount') }}</dt><dd>{{ formatCurrency(quotation.importo) }}</dd>
+          <dt class="text-inksoft">{{ $t('quotations.reliability') }}</dt><dd>{{ formatPercent(quotation.affidabilita) }}</dd>
+          <dt class="text-inksoft">{{ $t('quotations.expectedClose') }}</dt><dd>{{ quotation.data_chiusura || '—' }}</dd>
         </dl>
         <div v-if="quotation.dettagli" class="mt-4 pt-4 border-t border-border">
-          <p class="text-xs text-inksoft mb-1">Dettagli</p>
+          <p class="text-xs text-inksoft mb-1">{{ $t('common.details') }}</p>
           <p class="text-sm whitespace-pre-wrap">{{ quotation.dettagli }}</p>
         </div>
       </div>
@@ -212,12 +212,12 @@ export default {
       <!-- Tab: Attività -->
       <div v-else-if="activeTab === 'activities'" class="max-w-2xl space-y-4">
         <div class="flex gap-2">
-          <input v-model="newActivity.descrizione" type="text" placeholder="Nuova attività…" class="field-input" @keydown.enter="addActivity" />
+          <input v-model="newActivity.descrizione" type="text" :placeholder="$t('quotations.newActivity')" class="field-input" @keydown.enter="addActivity" />
           <input v-model="newActivity.data_scadenza" type="date" class="field-input max-w-[10rem]" />
-          <button class="btn btn-primary" :disabled="!newActivity.descrizione.trim()" @click="addActivity">Aggiungi</button>
+          <button class="btn btn-primary" :disabled="!newActivity.descrizione.trim()" @click="addActivity">{{ $t('common.add') }}</button>
         </div>
 
-        <p v-if="!quotation.activities.length" class="text-sm text-inksoft">Nessuna attività ancora.</p>
+        <p v-if="!quotation.activities.length" class="text-sm text-inksoft">{{ $t('quotations.noActivities') }}</p>
 
         <ul class="space-y-2">
           <li
@@ -229,10 +229,10 @@ export default {
             <div class="flex-1 min-w-0">
               <p class="text-sm" :class="a.completata ? 'line-through text-inksoft' : 'text-ink'">{{ a.descrizione }}</p>
               <p v-if="a.data_scadenza" class="text-xs" :class="a.scaduta && !a.completata ? 'text-danger' : 'text-inksoft'">
-                Scadenza: {{ a.data_scadenza }}
+                {{ $t('quotations.due') }}: {{ a.data_scadenza }}
               </p>
             </div>
-            <button class="text-xs text-inksoft hover:text-danger" @click="deleteActivity(a.id)">Elimina</button>
+            <button class="text-xs text-inksoft hover:text-danger" @click="deleteActivity(a.id)">{{ $t('common.delete') }}</button>
           </li>
         </ul>
       </div>
@@ -258,9 +258,9 @@ export default {
 
       <ConfirmDialog
         :open="showDelete"
-        title="Eliminare il preventivo?"
-        message="L'operazione non è reversibile."
-        confirm-label="Elimina"
+        :title="$t('quotations.deleteTitle')"
+        :message="$t('common.irreversible')"
+        :confirm-label="$t('common.delete')"
         danger
         :loading="deleting"
         @confirm="onDelete"

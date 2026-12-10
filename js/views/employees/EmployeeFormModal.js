@@ -3,6 +3,7 @@ import Modal from '../../components/Modal.js';
 import { employeesApi } from '../../api/employees.js';
 import { usersApi } from '../../api/users.js';
 import { ApiError } from '../../api/http.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({
   nominativo: '', cf: '', piva: '', indirizzo: '', telefono: '', mail: '',
@@ -65,7 +66,7 @@ export default {
 
     async function save() {
       errors.value = [];
-      if (!form.nominativo.trim()) { errors.value = ['Il nominativo è obbligatorio']; return; }
+      if (!form.nominativo.trim()) { errors.value = [t('clients.errPersonName')]; return; }
 
       saving.value = true;
       try {
@@ -75,7 +76,7 @@ export default {
           : await employeesApi.create(payload);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -84,43 +85,43 @@ export default {
     return { form, errors, saving, isEdit, users, loadingUsers, save };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica dipendente' : 'Nuovo dipendente'" size="lg" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('employees.editTitle') : $t('employees.newTitle')" size="lg" @close="$emit('close')">
       <div class="space-y-3">
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="field-label">Nome e cognome *</label>
+            <label class="field-label">{{ $t('employees.fullName') }} *</label>
             <input v-model="form.nominativo" type="text" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Codice fiscale</label>
+            <label class="field-label">{{ $t('clients.taxCode') }}</label>
             <input v-model="form.cf" type="text" class="field-input" />
           </div>
           <div>
-            <label class="field-label">P.IVA</label>
+            <label class="field-label">{{ $t('clients.vat') }}</label>
             <input v-model="form.piva" type="text" class="field-input" />
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-3">
           <div class="col-span-2">
-            <label class="field-label">Indirizzo</label>
-            <input v-model="form.indirizzo" type="text" placeholder="via, cap, città, provincia, nazione" class="field-input" />
+            <label class="field-label">{{ $t('employees.address') }}</label>
+            <input v-model="form.indirizzo" type="text" :placeholder="$t('clients.seatHint')" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Telefono</label>
+            <label class="field-label">{{ $t('common.phone') }}</label>
             <input v-model="form.telefono" type="text" class="field-input" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Email personale</label>
+            <label class="field-label">{{ $t('employees.personalEmail') }}</label>
             <input v-model="form.mail" type="email" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Account utente collegato</label>
+            <label class="field-label">{{ $t('employees.linkedUser') }}</label>
             <select v-model="form.usr_id" class="field-input" :disabled="loadingUsers">
-              <option value="">Nessuno</option>
+              <option value="">{{ $t('common.none') }}</option>
               <option v-for="u in users" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
@@ -128,21 +129,21 @@ export default {
 
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="field-label">Data inizio</label>
+            <label class="field-label">{{ $t('tasks.startDate') }}</label>
             <input v-model="form.data_inizio" type="date" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Data fine</label>
+            <label class="field-label">{{ $t('tasks.endDate') }}</label>
             <input v-model="form.data_fine" type="date" class="field-input" />
           </div>
           <div>
-            <label class="field-label">RAL</label>
+            <label class="field-label">{{ $t('employees.ral') }}</label>
             <NumericInput v-model="form.ral" :decimals="2" placeholder="0" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Dettagli</label>
+          <label class="field-label">{{ $t('common.details') }}</label>
           <textarea v-model="form.dettagli" rows="3" maxlength="500" class="field-input resize-none"></textarea>
         </div>
 
@@ -152,9 +153,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>

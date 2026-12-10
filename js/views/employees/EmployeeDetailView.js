@@ -10,15 +10,16 @@ import ConfirmDialog from '../../components/ConfirmDialog.js';
 import EmployeeFormModal from './EmployeeFormModal.js';
 import { ApiError } from '../../api/http.js';
 import { formatMoney } from '../../utils/format.js';
+import { t } from '../../i18n/index.js';
 
 const TABS = [
-  { key: 'info', label: 'Informazioni' },
-  { key: 'account', label: 'Account collegato' },
-  { key: 'studi', label: 'Studi' },
-  { key: 'certifications', label: 'Certificazioni' },
-  { key: 'skills', label: 'Competenze' },
-  { key: 'notes', label: 'Note' },
-  { key: 'files', label: 'Allegati' },
+  { key: 'info', labelKey: 'common.info' },
+  { key: 'account', labelKey: 'employees.account' },
+  { key: 'studi', labelKey: 'employees.studies' },
+  { key: 'certifications', labelKey: 'employees.certifications' },
+  { key: 'skills', labelKey: 'employees.skills' },
+  { key: 'notes', labelKey: 'common.notes' },
+  { key: 'files', labelKey: 'common.files' },
 ];
 
 export default {
@@ -93,7 +94,7 @@ export default {
         await employeesApi.remove(props.id);
         router.push({ name: 'employees-list' });
       } catch (e) {
-        deleteError.value = e instanceof ApiError ? e.message : 'Errore imprevisto, riprova.';
+        deleteError.value = e instanceof ApiError ? e.message : t('common.unexpectedError');
       } finally {
         deleting.value = false;
       }
@@ -114,7 +115,7 @@ export default {
       try {
         employee.value = await employeesApi.updateLinkedUser(props.id, employee.value.user_id, accountForm);
       } catch (e) {
-        accountErrors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        accountErrors.value = e instanceof ApiError ? [e.message] : [t('common.unexpectedError')];
       } finally {
         savingAccount.value = false;
       }
@@ -151,12 +152,12 @@ export default {
     };
   },
   template: /* html */ `
-    <div v-if="loading" class="text-sm text-inksoft">Caricamento…</div>
+    <div v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</div>
 
     <div v-else-if="employee">
       <div class="flex items-start justify-between mb-6">
         <div>
-          <router-link to="/employees" class="text-sm text-inksoft hover:text-brand">← Dipendenti</router-link>
+          <router-link to="/employees" class="text-sm text-inksoft hover:text-brand">{{ $t('employees.back') }}</router-link>
           <div class="flex items-center gap-3 mt-1">
             <h1 class="font-display font-semibold text-xl text-ink">{{ employee.nominativo }}</h1>
             <StatusBadge :status="employee.status" />
@@ -170,15 +171,15 @@ export default {
             :value="employee.status"
             @change="onChangeStatus($event.target.value)"
           >
-            <option v-for="s in EMPLOYEE_STATUSES" :key="s" :value="s">{{ s }}</option>
+            <option v-for="s in EMPLOYEE_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
           </select>
-          <button class="btn btn-secondary" @click="showEdit = true">Modifica</button>
+          <button class="btn btn-secondary" @click="showEdit = true">{{ $t('common.edit') }}</button>
           <button
             class="btn btn-danger"
             :disabled="!canDelete"
-            :title="canDelete ? '' : 'Impiegato attivo e/o collegato a un account utente'"
+            :title="canDelete ? '' : $t('employees.deleteBlocked')"
             @click="showDelete = true"
-          >Elimina</button>
+          >{{ $t('common.delete') }}</button>
         </div>
       </div>
 
@@ -188,29 +189,29 @@ export default {
           class="pb-2.5 text-sm font-medium border-b-2 -mb-px transition-colors"
           :class="activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-inksoft hover:text-ink'"
           @click="activeTab = tab.key"
-        >{{ tab.label }}</button>
+        >{{ $t(tab.labelKey) }}</button>
       </div>
 
       <!-- Tab: Informazioni -->
       <div v-if="activeTab === 'info'" class="card p-5 max-w-xl">
         <dl class="grid grid-cols-2 gap-y-3 text-sm">
-          <dt class="text-inksoft">Codice fiscale</dt><dd>{{ employee.cf || '—' }}</dd>
-          <dt class="text-inksoft">P.IVA</dt><dd>{{ employee.piva || '—' }}</dd>
-          <dt class="text-inksoft">Indirizzo</dt><dd>{{ employee.indirizzo || '—' }}</dd>
-          <dt class="text-inksoft">Telefono</dt><dd>{{ employee.telefono || '—' }}</dd>
-          <dt class="text-inksoft">Data inizio</dt><dd>{{ employee.data_inizio || '—' }}</dd>
-          <dt class="text-inksoft">Data fine</dt><dd>{{ employee.data_fine || '—' }}</dd>
-          <dt class="text-inksoft">RAL</dt><dd>{{ formatCurrency(employee.ral) }}</dd>
+          <dt class="text-inksoft">{{ $t('clients.taxCode') }}</dt><dd>{{ employee.cf || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('clients.vat') }}</dt><dd>{{ employee.piva || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('employees.address') }}</dt><dd>{{ employee.indirizzo || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('common.phone') }}</dt><dd>{{ employee.telefono || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('tasks.startDate') }}</dt><dd>{{ employee.data_inizio || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('tasks.endDate') }}</dt><dd>{{ employee.data_fine || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('employees.ral') }}</dt><dd>{{ formatCurrency(employee.ral) }}</dd>
         </dl>
         <div v-if="employee.dettagli" class="mt-4 pt-4 border-t border-border">
-          <p class="text-xs text-inksoft mb-1">Dettagli</p>
+          <p class="text-xs text-inksoft mb-1">{{ $t('common.details') }}</p>
           <p class="text-sm whitespace-pre-wrap">{{ employee.dettagli }}</p>
         </div>
       </div>
 
       <!-- Tab: Studi -->
       <div v-else-if="activeTab === 'studi'" class="card p-5 max-w-xl">
-        <p v-if="!employee.studi?.length" class="text-sm text-inksoft">Nessun titolo di studio inserito.</p>
+        <p v-if="!employee.studi?.length" class="text-sm text-inksoft">{{ $t('employees.noStudies') }}</p>
         <ul v-else class="divide-y divide-border">
           <li v-for="s in employee.studi" :key="s.id" class="py-2.5">
             <p class="text-sm text-ink">{{ s.nome }}</p>
@@ -222,12 +223,12 @@ export default {
 
       <!-- Tab: Certificazioni -->
       <div v-else-if="activeTab === 'certifications'" class="card p-5 max-w-xl">
-        <p v-if="!employee.certificazioni?.length" class="text-sm text-inksoft">Nessuna certificazione inserita.</p>
+        <p v-if="!employee.certificazioni?.length" class="text-sm text-inksoft">{{ $t('employees.noCertifications') }}</p>
         <ul v-else class="divide-y divide-border">
           <li v-for="c in employee.certificazioni" :key="c.id" class="py-2.5">
             <p class="text-sm text-ink">{{ c.nome }}</p>
             <p class="text-xs text-inksoft">
-              {{ c.data_inizio || '—' }} <template v-if="c.data_scadenza"> — scade il {{ c.data_scadenza }}</template>
+              {{ c.data_inizio || '—' }} <template v-if="c.data_scadenza"> — {{ $t('employees.expiresOn') }} {{ c.data_scadenza }}</template>
             </p>
           </li>
         </ul>
@@ -235,11 +236,11 @@ export default {
 
       <!-- Tab: Competenze -->
       <div v-else-if="activeTab === 'skills'" class="card p-5 max-w-xl">
-        <p v-if="!employee.competenze?.length" class="text-sm text-inksoft">Nessuna competenza inserita.</p>
+        <p v-if="!employee.competenze?.length" class="text-sm text-inksoft">{{ $t('employees.noSkills') }}</p>
         <ul v-else class="divide-y divide-border">
           <li v-for="c in employee.competenze" :key="c.id" class="py-2.5 flex items-center justify-between">
             <p class="text-sm text-ink">{{ c.nome }}</p>
-            <span v-if="c.livello" class="code-chip">{{ c.livello }}</span>
+            <span v-if="c.livello" class="code-chip">{{ $t('skillLevels.' + c.livello) }}</span>
           </li>
         </ul>
       </div>
@@ -247,44 +248,44 @@ export default {
       <!-- Tab: Account collegato -->
       <div v-else-if="activeTab === 'account'" class="card p-5 max-w-xl">
         <div v-if="!employee.user_id" class="text-sm text-inksoft">
-          Nessun account utente collegato a questo dipendente. Puoi collegarlo modificando l'anagrafica.
+          {{ $t('employees.noAccount') }}
         </div>
         <div v-else class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="field-label">Sede</label>
+              <label class="field-label">{{ $t('employees.site') }}</label>
               <input v-model="accountForm.sede" type="text" class="field-input" />
             </div>
             <div>
-              <label class="field-label">Scheduler</label>
+              <label class="field-label">{{ $t('employees.scheduler') }}</label>
               <select v-model="accountForm.scheduler" class="field-input" :disabled="loadingUsers">
-                <option value="">{{ loadingUsers ? 'Caricamento…' : 'Nessuno' }}</option>
+                <option value="">{{ loadingUsers ? $t('common.loading') : $t('common.none') }}</option>
                 <option v-for="u in schedulerOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
               </select>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="field-label">Costo orario</label>
+              <label class="field-label">{{ $t('employees.hourlyCost') }}</label>
               <NumericInput v-model="accountForm.costo" :decimals="2" placeholder="0" />
             </div>
             <div>
-              <label class="field-label">Ore lavorative giornaliere</label>
+              <label class="field-label">{{ $t('employees.dailyHours') }}</label>
               <NumericInput v-model="accountForm.ore_lav" :decimals="2" placeholder="0" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="field-label">Ferie annuali (gg)</label>
+              <label class="field-label">{{ $t('employees.annualLeave') }}</label>
               <NumericInput v-model="accountForm.ferie_annuali" :decimals="0" placeholder="0" />
             </div>
             <div>
-              <label class="field-label">Permessi annuali (h)</label>
+              <label class="field-label">{{ $t('employees.annualPermits') }}</label>
               <NumericInput v-model="accountForm.permessi_annuali" :decimals="2" placeholder="0" />
             </div>
           </div>
           <div>
-            <label class="field-label">Ruoli</label>
+            <label class="field-label">{{ $t('employees.roles') }}</label>
             <select v-model="accountForm.gruppo" multiple class="field-input h-32">
               <option v-for="r in USER_ROLES" :key="r" :value="r">{{ r }}</option>
             </select>
@@ -296,7 +297,7 @@ export default {
 
           <div class="flex justify-end">
             <button class="btn btn-primary" :disabled="savingAccount" @click="saveAccount">
-              {{ savingAccount ? 'Salvataggio…' : 'Salva account' }}
+              {{ savingAccount ? $t('common.saving') : $t('employees.saveAccount') }}
             </button>
           </div>
         </div>
@@ -316,9 +317,9 @@ export default {
 
       <ConfirmDialog
         :open="showDelete"
-        title="Eliminare il dipendente?"
-        :message="deleteError || 'L\\'operazione non è reversibile.'"
-        confirm-label="Elimina"
+        :title="$t('employees.deleteTitle')"
+        :message="deleteError || $t('common.irreversible')"
+        :confirm-label="$t('common.delete')"
         danger
         :loading="deleting"
         @confirm="onDelete"

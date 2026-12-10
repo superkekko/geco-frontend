@@ -9,11 +9,11 @@ import EmployeeFormModal from './EmployeeFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
 
 const COLUMNS = [
-  { key: 'nominativo', label: 'Nominativo' },
-  { key: 'mail', label: 'Email' },
-  { key: 'user_name', label: 'Account collegato' },
-  { key: 'data_inizio', label: 'Inizio' },
-  { key: 'status', label: 'Stato' },
+  { key: 'nominativo', labelKey: 'clients.personName' },
+  { key: 'mail', labelKey: 'common.email' },
+  { key: 'user_name', labelKey: 'employees.account' },
+  { key: 'data_inizio', labelKey: 'employees.start' },
+  { key: 'status', labelKey: 'common.status' },
 ];
 
 export default {
@@ -49,15 +49,15 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Dipendenti</h1>
-        <button class="btn btn-primary" @click="showCreate = true">+ Nuovo dipendente</button>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('employees.title') }}</h1>
+        <button class="btn btn-primary" @click="showCreate = true">{{ $t('employees.new') }}</button>
       </div>
 
       <div class="flex flex-wrap gap-3 mb-4">
-        <SearchInput v-model="search" placeholder="Cerca per nominativo o email…" />
+        <SearchInput v-model="search" :placeholder="$t('employees.searchPlaceholder')" />
         <label class="flex items-center gap-2 text-sm text-inksoft select-none">
           <input type="checkbox" v-model="hideClosed" class="rounded border-border" />
-          Nascondi cessati
+          {{ $t('employees.hideTerminated') }}
         </label>
       </div>
 
@@ -65,7 +65,7 @@ export default {
         :columns="COLUMNS"
         :rows="employees"
         :loading="loading"
-        empty-message="Nessun dipendente trovato."
+        :empty-message="$t('employees.empty')"
         @row-click="openEmployee"
       >
         <template #cell-user_name="{ row }">{{ row.user_name || '—' }}</template>
