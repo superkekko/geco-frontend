@@ -7,11 +7,11 @@ import UserFormModal from './UserFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
 
 const COLUMNS = [
-  { key: 'usr_id', label: 'Username', mono: true },
-  { key: 'name', label: 'Nome' },
-  { key: 'email', label: 'Email' },
-  { key: 'gruppo', label: 'Ruoli' },
-  { key: 'valid', label: 'Attivo' },
+  { key: 'usr_id', labelKey: 'users.username', mono: true },
+  { key: 'name', labelKey: 'projects.name' },
+  { key: 'email', labelKey: 'common.email' },
+  { key: 'gruppo', labelKey: 'employees.roles' },
+  { key: 'valid', labelKey: 'users.active' },
 ];
 
 export default {
@@ -54,31 +54,31 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex items-center justify-between mb-2">
-        <h1 class="font-display font-semibold text-xl text-ink">Utenti</h1>
-        <button class="btn btn-primary" :disabled="!availableSeat" :title="availableSeat ? '' : 'Nessun posto disponibile nel piano'" @click="openCreate">
-          + Nuovo utente
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('users.title') }}</h1>
+        <button class="btn btn-primary" :disabled="!availableSeat" :title="availableSeat ? '' : $t('users.noSeat')" @click="openCreate">
+          {{ $t('users.new') }}
         </button>
       </div>
       <p class="text-sm text-inksoft mb-4">
-        {{ total }} utenti totali<span v-if="!availableSeat"> · nessun posto disponibile nel piano attuale</span>
+        {{ $t('users.total', { n: total }) }}<span v-if="!availableSeat"> · {{ $t('users.noSeatNow') }}</span>
       </p>
 
       <div class="flex flex-wrap gap-3 mb-4">
-        <SearchInput v-model="search" placeholder="Cerca per nome, email o username…" />
+        <SearchInput v-model="search" :placeholder="$t('users.searchPlaceholder')" />
       </div>
 
       <DataTable
         :columns="COLUMNS"
         :rows="users"
         :loading="loading"
-        empty-message="Nessun utente trovato."
+        :empty-message="$t('users.empty')"
         @row-click="openEdit"
       >
         <template #cell-valid="{ row }">
           <span
             class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
             :class="row.valid ? 'bg-success-light text-success' : 'bg-paper text-inksoft border border-border'"
-          >{{ row.valid ? 'Attivo' : 'Disattivo' }}</span>
+          >{{ row.valid ? $t('users.active') : $t('users.inactive') }}</span>
         </template>
       </DataTable>
       <PaginationBar :page="page" :total-pages="totalPages" :total="total" :per-page="perPage" @change="goToPage" />

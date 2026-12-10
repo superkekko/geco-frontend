@@ -3,6 +3,7 @@ import Modal from '../../components/Modal.js';
 import ConfirmDialog from '../../components/ConfirmDialog.js';
 import { scheduleApi } from '../../api/schedule.js';
 import { ApiError } from '../../api/http.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({ resource: '', data_inizio: '', data_fine: '', project: '' });
 
@@ -38,9 +39,9 @@ export default {
 
     async function save() {
       errors.value = [];
-      if (!form.resource) { errors.value = ['La risorsa è obbligatoria']; return; }
-      if (!form.data_inizio || !form.data_fine) { errors.value = ['Le date sono obbligatorie']; return; }
-      if (!form.project) { errors.value = ['Il progetto è obbligatorio']; return; }
+      if (!form.resource) { errors.value = [t('schedule.errResource')]; return; }
+      if (!form.data_inizio || !form.data_fine) { errors.value = [t('schedule.errDates')]; return; }
+      if (!form.project) { errors.value = [t('tasks.errProject')]; return; }
 
       saving.value = true;
       try {
@@ -50,7 +51,7 @@ export default {
           : await scheduleApi.create(payload);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -63,7 +64,7 @@ export default {
         showDelete.value = false;
         emit('deleted');
       } catch (e) {
-        errors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? [e.message] : [t('common.unexpectedError')];
         showDelete.value = false;
       } finally {
         deleting.value = false;
@@ -73,31 +74,31 @@ export default {
     return { form, errors, saving, isEdit, showDelete, deleting, save, confirmDelete };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica pianificazione' : 'Nuova pianificazione'" size="md" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('schedule.editTitle') : $t('schedule.newTitle')" size="md" @close="$emit('close')">
       <div class="space-y-3">
         <div>
-          <label class="field-label">Risorsa *</label>
+          <label class="field-label">{{ $t('schedule.resource') }} *</label>
           <select v-model="form.resource" class="field-input">
-            <option value="" disabled>Seleziona una risorsa</option>
+            <option value="" disabled>{{ $t('schedule.selectResource') }}</option>
             <option v-for="r in resourceOptions" :key="r.id" :value="r.name">{{ r.name }}</option>
           </select>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Data inizio *</label>
+            <label class="field-label">{{ $t('tasks.startDate') }} *</label>
             <input v-model="form.data_inizio" type="date" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Data fine *</label>
+            <label class="field-label">{{ $t('tasks.endDate') }} *</label>
             <input v-model="form.data_fine" type="date" class="field-input" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Progetto *</label>
+          <label class="field-label">{{ $t('projects.one') }} *</label>
           <select v-model="form.project" class="field-input">
-            <option value="" disabled>Seleziona un progetto</option>
+            <option value="" disabled>{{ $t('tasks.selectProject') }}</option>
             <option v-for="p in projectOptions" :key="p.id" :value="p.id">
               {{ p.codice }} — {{ p.nome }}<span v-if="p.cliente"> ({{ p.cliente }})</span>
             </option>
@@ -110,19 +111,19 @@ export default {
       </div>
 
       <template #footer>
-        <button v-if="isEdit" class="btn btn-danger mr-auto" @click="showDelete = true">Elimina</button>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button v-if="isEdit" class="btn btn-danger mr-auto" @click="showDelete = true">{{ $t('common.delete') }}</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>
 
     <ConfirmDialog
       :open="showDelete"
-      title="Eliminare la pianificazione?"
-      message="L'operazione non è reversibile."
-      confirm-label="Elimina"
+      :title="$t('schedule.deleteTitle')"
+      :message="$t('common.irreversible')"
+      :confirm-label="$t('common.delete')"
       danger
       :loading="deleting"
       @confirm="confirmDelete"

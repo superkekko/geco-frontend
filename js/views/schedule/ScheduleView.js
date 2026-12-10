@@ -104,21 +104,21 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Pianificazione</h1>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('schedule.title') }}</h1>
         <div class="flex items-center gap-2">
           <button class="btn btn-secondary btn-sm" @click="prevWindow">←</button>
-          <button class="btn btn-secondary btn-sm" @click="today">Oggi</button>
+          <button class="btn btn-secondary btn-sm" @click="today">{{ $t('schedule.today') }}</button>
           <button class="btn btn-secondary btn-sm" @click="nextWindow">→</button>
-          <button class="btn btn-primary" @click="openCreate">+ Nuova pianificazione</button>
+          <button class="btn btn-primary" @click="openCreate">{{ $t('schedule.new') }}</button>
         </div>
       </div>
 
-      <div v-if="loading" class="text-sm text-inksoft">Caricamento…</div>
+      <div v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</div>
 
       <div v-else class="card overflow-hidden">
         <!-- Riga mesi -->
         <div class="flex border-b border-border bg-paper/70">
-          <div class="w-40 shrink-0 px-3 py-2 text-xs font-medium text-inksoft uppercase tracking-wide">Risorsa</div>
+          <div class="w-40 shrink-0 px-3 py-2 text-xs font-medium text-inksoft uppercase tracking-wide">{{ $t('schedule.resource') }}</div>
           <div class="flex-1 relative h-8">
             <span
               v-for="m in monthLabels" :key="m.key"
@@ -128,7 +128,7 @@ export default {
           </div>
         </div>
 
-        <p v-if="!resources.length" class="px-3 py-10 text-center text-sm text-inksoft">Nessuna pianificazione trovata.</p>
+        <p v-if="!resources.length" class="px-3 py-10 text-center text-sm text-inksoft">{{ $t('schedule.empty') }}</p>
 
         <!-- Righe risorse -->
         <div v-for="resource in resources" :key="resource" class="flex border-b border-border last:border-0">

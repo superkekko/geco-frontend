@@ -8,6 +8,7 @@ import ExpenseModal from './ExpenseModal.js';
 import FileList from '../../components/FileList.js';
 import { ApiError } from '../../api/http.js';
 import { formatMoney } from '../../utils/format.js';
+import { t } from '../../i18n/index.js';
 
 const STATUS_TONES = { aperto: 'accent', inviato: 'info', approvato: 'success' };
 
@@ -81,7 +82,7 @@ export default {
       } catch (e) {
         statusErrors.value = e instanceof ApiError
           ? (e.validation?.length ? e.validation : [e.message])
-          : ['Errore imprevisto, riprova.'];
+          : [t('common.unexpectedError')];
         // Anche in caso di fallimento il BE salva error_message sul timesheet: ricarichiamo per mostrarlo
         await load();
       } finally {
@@ -139,12 +140,12 @@ export default {
     };
   },
   template: /* html */ `
-    <div v-if="loading" class="text-sm text-inksoft">Caricamento…</div>
+    <div v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</div>
 
     <div v-else-if="timesheet">
       <div class="flex items-start justify-between mb-4">
         <div>
-          <router-link to="/timesheets" class="text-sm text-inksoft hover:text-brand">← Timesheet</router-link>
+          <router-link to="/timesheets" class="text-sm text-inksoft hover:text-brand">{{ $t('timesheets.back') }}</router-link>
           <div class="flex items-center gap-3 mt-1">
             <h1 class="font-display font-semibold text-xl text-ink">
               <span class="code-chip">{{ timesheet.period }}</span> {{ timesheet.user_name }}
@@ -152,7 +153,7 @@ export default {
             <StatusBadge :status="timesheet.status" :tone-map="STATUS_TONES" />
           </div>
           <p class="text-sm text-inksoft mt-0.5">
-            Ore giornaliere richieste: {{ timesheet.ore_lav }}h · Costo giornaliero: {{ formatCurrency(timesheet.cost) }} · Totale ore inserite: {{ totalHours() }}h
+            {{ $t('timesheets.headerInfo', { hours: timesheet.ore_lav, cost: formatCurrency(timesheet.cost), total: totalHours() }) }}
           </p>
         </div>
 
@@ -163,14 +164,14 @@ export default {
             :disabled="changingStatus"
             @change="onChangeStatus($event.target.value)"
           >
-            <option v-for="s in selectableStatuses" :key="s" :value="s">{{ s }}</option>
+            <option v-for="s in selectableStatuses" :key="s" :value="s">{{ $status(s) }}</option>
           </select>
-          <button class="btn btn-secondary" @click="showAddEntry = true">+ Voce</button>
+          <button class="btn btn-secondary" @click="showAddEntry = true">{{ $t('timesheets.addEntry') }}</button>
         </div>
       </div>
 
       <div v-if="timesheet.error_message || statusErrors.length" class="card border-danger/40 bg-danger-light p-3.5 mb-4">
-        <p class="text-sm font-medium text-danger mb-1">Validazione non superata</p>
+        <p class="text-sm font-medium text-danger mb-1">{{ $t('timesheets.validationFailed') }}</p>
         <ul class="text-sm text-danger list-disc list-inside">
           <li v-for="(err, i) in (statusErrors.length ? statusErrors : [timesheet.error_message])" :key="i">{{ err }}</li>
         </ul>
@@ -180,12 +181,12 @@ export default {
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-border bg-paper/70 text-left">
-              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">Data</th>
-              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide w-32">Attività</th>
-              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide w-48">Progetto</th>
-              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">Dettagli</th>
-              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide w-20">Ore</th>
-              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">Spese</th>
+              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">{{ $t('common.date') }}</th>
+              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide w-32">{{ $t('timesheets.activity') }}</th>
+              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide w-48">{{ $t('projects.one') }}</th>
+              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">{{ $t('common.details') }}</th>
+              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide w-20">{{ $t('timesheets.hours') }}</th>
+              <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">{{ $t('timesheets.expenses') }}</th>
               <th class="px-3 py-2.5 w-10"></th>
             </tr>
           </thead>
@@ -193,12 +194,12 @@ export default {
             <tr v-for="entry in timesheet.detail" :key="entry.id" class="border-b border-border last:border-0 align-top" :class="isHoliday(entry) ? 'bg-paper/60' : ''">
               <td class="px-3 py-2 whitespace-nowrap">
                 <span class="font-mono text-xs" :class="isHoliday(entry) ? 'text-inksoft/70 font-medium' : 'text-inksoft'">{{ entry.data }}</span>
-                <span v-if="isHoliday(entry)" class="ml-1.5 text-[0.65rem] uppercase tracking-wide text-inksoft/60">festivo</span>
+                <span v-if="isHoliday(entry)" class="ml-1.5 text-[0.65rem] uppercase tracking-wide text-inksoft/60">{{ $t('timesheets.holiday') }}</span>
               </td>
               <td class="px-3 py-2">
                 <select v-model="entry.attivita" class="field-input py-1 text-xs" @change="onAttivitaChange(entry)">
-                  <option value="">Progetto</option>
-                  <option v-for="na in NON_PROJECT_ACTIVITIES" :key="na" :value="na">{{ na }}</option>
+                  <option value="">{{ $t('projects.one') }}</option>
+                  <option v-for="na in NON_PROJECT_ACTIVITIES" :key="na" :value="na">{{ $status(na) }}</option>
                   <option v-if="entry.attivita && !NON_PROJECT_ACTIVITIES.includes(entry.attivita)" :value="entry.attivita">{{ entry.attivita }}</option>
                 </select>
               </td>
@@ -210,7 +211,7 @@ export default {
                 <span v-else class="text-inksoft/50 text-sm">—</span>
               </td>
               <td class="px-3 py-2">
-                <input v-model="entry.dettagli" type="text" class="field-input py-1 text-xs" placeholder="Note…" @blur="saveEntry(entry)" />
+                <input v-model="entry.dettagli" type="text" class="field-input py-1 text-xs" :placeholder="$t('timesheets.notePlaceholder')" @blur="saveEntry(entry)" />
               </td>
               <td class="px-3 py-2">
                 <NumericInput v-model="entry.ore" decimals="0" placeholder="0" class="py-1 text-xs" @blur="saveEntry(entry)" />
@@ -222,8 +223,8 @@ export default {
                     class="code-chip hover:bg-danger-light hover:text-danger"
                     :title="exp.note || ''"
                     @click="openEditExpense(exp)"
-                  >{{ exp.expense_type }}: {{ formatCurrency(exp.value) }}</button>
-                  <button class="text-xs text-brand hover:underline" @click="openAddExpense(entry.id)">+ spesa</button>
+                  >{{ $status(exp.expense_type) }}: {{ formatCurrency(exp.value) }}</button>
+                  <button class="text-xs text-brand hover:underline" @click="openAddExpense(entry.id)">{{ $t('timesheets.addExpense') }}</button>
                 </div>
               </td>
               <td class="px-3 py-2 text-right">
@@ -235,7 +236,7 @@ export default {
       </div>
 
       <div class="card p-5 mt-5 max-w-2xl">
-        <h2 class="text-sm font-medium text-ink mb-3">Allegati (giustificativi spese, ecc.)</h2>
+        <h2 class="text-sm font-medium text-ink mb-3">{{ $t('timesheets.attachments') }}</h2>
         <FileList reference="timesheet" :id-reference="id" />
       </div>
 

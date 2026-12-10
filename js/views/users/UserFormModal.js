@@ -4,6 +4,7 @@ import ConfirmDialog from '../../components/ConfirmDialog.js';
 import { usersApi, USER_ROLES } from '../../api/users.js';
 import { authStore } from '../../auth/authStore.js';
 import { ApiError } from '../../api/http.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({
   usr_id: '', name: '', email: '', costo: 0, ore_lav: 0, ferie_annuali: 0, permessi_annuali: 0,
@@ -52,11 +53,11 @@ export default {
     async function save() {
       errors.value = [];
       if (!isEdit.value) {
-        if (!form.usr_id.trim()) { errors.value = ['Lo username è obbligatorio']; return; }
-        if (!form.name.trim()) { errors.value = ['Il nome è obbligatorio']; return; }
-        if (!form.email.trim()) { errors.value = ['La mail è obbligatoria']; return; }
-        if (!form.costo) { errors.value = ['Il costo è obbligatorio']; return; }
-        if (!form.ore_lav.trim()) { errors.value = ['Le ore lavorative sono obbligatorie']; return; }
+        if (!form.usr_id.trim()) { errors.value = [t('users.errUsername')]; return; }
+        if (!form.name.trim()) { errors.value = [t('tasks.errName')]; return; }
+        if (!form.email.trim()) { errors.value = [t('users.errEmail')]; return; }
+        if (!form.costo) { errors.value = [t('users.errCost')]; return; }
+        if (!form.ore_lav.trim()) { errors.value = [t('users.errWorkHours')]; return; }
       }
 
       saving.value = true;
@@ -80,7 +81,7 @@ export default {
         }
         emit('saved', result.data);
       } catch (e) {
-        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -93,7 +94,7 @@ export default {
         showDelete.value = false;
         emit('deleted');
       } catch (e) {
-        errors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? [e.message] : [t('common.unexpectedError')];
         showDelete.value = false;
       } finally {
         deleting.value = false;
@@ -103,54 +104,54 @@ export default {
     return { form, errors, saving, isEdit, availableRoles, showDelete, deleting, save, confirmDelete };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica utente' : 'Nuovo utente'" size="md" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('users.editTitle') : $t('users.newTitle')" size="md" @close="$emit('close')">
       <div class="space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Username *</label>
+            <label class="field-label">{{ $t('users.username') }} *</label>
             <input v-model="form.usr_id" type="text" class="field-input font-mono" :disabled="isEdit" />
           </div>
           <div>
-            <label class="field-label">Nome *</label>
+            <label class="field-label">{{ $t('projects.name') }} *</label>
             <input v-model="form.name" type="text" class="field-input" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Email *</label>
+          <label class="field-label">{{ $t('common.email') }} *</label>
           <input v-model="form.email" type="email" class="field-input" />
         </div>
 
         <div>
-          <label class="field-label">Password</label>
-          <input v-model="form.password" type="password" class="field-input" placeholder="Lascia vuoto per link di primo accesso via mail" />
+          <label class="field-label">{{ $t('common.password') }}</label>
+          <input v-model="form.password" type="password" class="field-input" :placeholder="$t('users.passwordHint')" />
         </div>
         
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Costo *</label>
+            <label class="field-label">{{ $t('users.cost') }} *</label>
             <NumericInput v-model="form.costo" :decimals="2" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Ore lavorative *</label>
+            <label class="field-label">{{ $t('users.workHours') }} *</label>
             <NumericInput v-model="form.ore_lav" :decimals="0" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Ferie annuali (gg)</label>
+            <label class="field-label">{{ $t('employees.annualLeave') }}</label>
             <NumericInput v-model="form.ferie_annuali" :decimals="1" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Permessi annuali (h)</label>
+            <label class="field-label">{{ $t('employees.annualPermits') }}</label>
             <NumericInput v-model="form.permessi_annuali" :decimals="1" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Sede</label>
+            <label class="field-label">{{ $t('employees.site') }}</label>
             <input v-model="form.sede" type="text" class="field-input" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Ruoli</label>
+          <label class="field-label">{{ $t('employees.roles') }}</label>
           <select v-model="form.gruppo" multiple class="field-input h-28">
             <option v-for="r in availableRoles" :key="r" :value="r">{{ r }}</option>
           </select>
@@ -158,17 +159,17 @@ export default {
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Attivo</label>
+            <label class="field-label">{{ $t('users.active') }}</label>
             <select v-model.number="form.valid" class="field-input">
-              <option :value="1">Sì</option>
-              <option :value="0">No</option>
+              <option :value="1">{{ $t('common.yes') }}</option>
+              <option :value="0">{{ $t('common.no') }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Notifiche email</label>
+            <label class="field-label">{{ $t('users.emailNotifications') }}</label>
             <select v-model.number="form.notification_mail" class="field-input">
-              <option :value="1">Sì</option>
-              <option :value="0">No</option>
+              <option :value="1">{{ $t('common.yes') }}</option>
+              <option :value="0">{{ $t('common.no') }}</option>
             </select>
           </div>
         </div>
@@ -179,19 +180,19 @@ export default {
       </div>
 
       <template #footer>
-        <button v-if="isEdit" class="btn btn-danger mr-auto" @click="showDelete = true">Elimina</button>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button v-if="isEdit" class="btn btn-danger mr-auto" @click="showDelete = true">{{ $t('common.delete') }}</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>
 
     <ConfirmDialog
       :open="showDelete"
-      title="Eliminare l'utente?"
-      message="L'operazione non è reversibile."
-      confirm-label="Elimina"
+      :title="$t('users.deleteTitle')"
+      :message="$t('common.irreversible')"
+      :confirm-label="$t('common.delete')"
       danger
       :loading="deleting"
       @confirm="confirmDelete"
