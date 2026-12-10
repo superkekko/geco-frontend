@@ -1,6 +1,7 @@
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { invoicesApi, INVOICE_STATUSES, INVOICE_TIPO_DOC } from '../../api/invoices.js';
+import { codeLabel } from '../../i18n/index.js';
 import { companyApi } from '../../api/company.js';
 import { authStore } from '../../auth/authStore.js';
 import DataTable from '../../components/DataTable.js';
@@ -12,12 +13,12 @@ import { usePaginatedList } from '../../utils/usePaginatedList.js';
 import { formatMoney } from '../../utils/format.js';
 
 const COLUMNS_BASE = [
-  { key: 'numero', label: 'Numero', mono: true },
-  { key: 'cli_intestazione', label: 'Cliente' },
-  { key: 'tipo_doc', label: 'Tipo' },
-  { key: 'data_emissione', label: 'Emissione' },
-  { key: 'imponibile_totale', label: 'Imponibile', class: 'text-right' },
-  { key: 'status', label: 'Stato' },
+  { key: 'numero', labelKey: 'invoices.number', mono: true },
+  { key: 'cli_intestazione', labelKey: 'common.client' },
+  { key: 'tipo_doc', labelKey: 'common.type' },
+  { key: 'data_emissione', labelKey: 'invoices.issued' },
+  { key: 'imponibile_totale', labelKey: 'invoices.taxable', class: 'text-right' },
+  { key: 'status', labelKey: 'common.status' },
 ];
 
 const STATUS_TONES = { bozza: 'accent', confermata: 'success', inviata: 'info', pagata: 'success', annullata: 'danger' };
@@ -37,7 +38,7 @@ export default {
     // InvoiceService::listForUser) — colonna e filtro azienda in più
     // rispetto alla vista "normale" di un singolo tenant.
     const COLUMNS = isSuperAdmin
-      ? [COLUMNS_BASE[0], { key: 'company_name', label: 'Azienda' }, ...COLUMNS_BASE.slice(1)]
+      ? [COLUMNS_BASE[0], { key: 'company_name', labelKey: 'invoices.company' }, ...COLUMNS_BASE.slice(1)]
       : COLUMNS_BASE;
 
     const {
@@ -66,7 +67,7 @@ export default {
     }
     
     function formatTipoDoc(code) {
-      return INVOICE_TIPO_DOC[code] || code || '—';
+      return codeLabel('docTypes', code) || '—';
     }
 
     return {
@@ -80,27 +81,27 @@ export default {
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-          <h1 class="font-display font-semibold text-xl text-ink">{{ isSuperAdmin ? 'Fatture di abbonamento' : 'Fatture' }}</h1>
+          <h1 class="font-display font-semibold text-xl text-ink">{{ isSuperAdmin ? $t('invoices.titleSaas') : $t('invoices.title') }}</h1>
           <p v-if="isSuperAdmin" class="text-xs text-inksoft mt-0.5">
             Fatturazione SaaS verso i tenant — generate automaticamente in base al piano di ciascuna company.
           </p>
         </div>
-        <button v-if="!isSuperAdmin" class="btn btn-primary" @click="showCreate = true">+ Nuova fattura</button>
+        <button v-if="!isSuperAdmin" class="btn btn-primary" @click="showCreate = true">{{ $t('invoices.new') }}</button>
       </div>
 
       <div class="flex gap-3 mb-4 flex-wrap">
-        <SearchInput v-model="search" placeholder="Cerca per numero o azienda…" />
+        <SearchInput v-model="search" :placeholder="$t('invoices.searchPlaceholder')" />
         <select v-if="isSuperAdmin" v-model="filters.client_id" class="field-input max-w-[14rem]">
-          <option value="">Tutte le aziende</option>
+          <option value="">{{ $t('invoices.allCompanies') }}</option>
           <option v-for="c in companies" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
         <select v-model="filters.status" class="field-input max-w-[10rem]">
-          <option value="">Tutti gli stati</option>
-          <option v-for="s in INVOICE_STATUSES" :key="s" :value="s">{{ s }}</option>
+          <option value="">{{ $t('common.allStatuses') }}</option>
+          <option v-for="s in INVOICE_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
         </select>
         <select v-model="filters.tipo_doc" class="field-input max-w-[12rem]">
-          <option value="">Tutti i tipi</option>
-          <option v-for="(label, code) in INVOICE_TIPO_DOC" :key="code" :value="code">{{ label }}</option>
+          <option value="">{{ $t('invoices.allTypes') }}</option>
+          <option v-for="(label, code) in INVOICE_TIPO_DOC" :key="code" :value="code">{{ $code('docTypes', code) }}</option>
         </select>
       </div>
 
@@ -108,7 +109,7 @@ export default {
         :columns="COLUMNS"
         :rows="invoices"
         :loading="loading"
-        empty-message="Nessuna fattura trovata."
+        :empty-message="$t('invoices.empty')"
         @row-click="openInvoice"
       >
     	<template #cell-tipo_doc="{ row }">{{ formatTipoDoc(row.tipo_doc) }}</template>

@@ -4,6 +4,7 @@ import ConfirmDialog from '../../components/ConfirmDialog.js';
 import { invoicesApi, IVA_RATES } from '../../api/invoices.js';
 import { projectsApi } from '../../api/projects.js';
 import { ApiError } from '../../api/http.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({
   id_progetto: '', codice: '', descrizione: '', quantita: '', importo_unitario: '',
@@ -71,9 +72,9 @@ export default {
 
     async function save() {
       errors.value = [];
-      if (!form.id_progetto) { errors.value = ['La commessa/progetto è obbligatoria']; return; }
-      if (!form.descrizione.trim()) { errors.value = ['La descrizione è obbligatoria']; return; }
-      if (toNumber(form.imponibile) === null) { errors.value = ["L'imponibile deve essere un numero"]; return; }
+      if (!form.id_progetto) { errors.value = [t('invoices.errJobProject')]; return; }
+      if (!form.descrizione.trim()) { errors.value = [t('invoices.errDescription')]; return; }
+      if (toNumber(form.imponibile) === null) { errors.value = [t('invoices.errTaxable')]; return; }
 
       saving.value = true;
       try {
@@ -94,7 +95,7 @@ export default {
           : await invoicesApi.addRow(props.invoiceId, payload);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -107,7 +108,7 @@ export default {
         showDelete.value = false;
         emit('deleted', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? [e.message] : [t('common.unexpectedError')];
         showDelete.value = false;
       } finally {
         deleting.value = false;
@@ -117,55 +118,55 @@ export default {
     return { form, errors, saving, isEdit, projects, IVA_RATES, showDelete, deleting, save, confirmDelete };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica riga' : 'Nuova riga'" size="lg" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('invoices.editRow') : $t('invoices.newRow')" size="lg" @close="$emit('close')">
       <div class="space-y-3">
         <div class="grid grid-cols-3 gap-3">
           <div class="col-span-2">
-            <label class="field-label">Commessa / Progetto *</label>
+            <label class="field-label">{{ $t('invoices.jobProject') }} *</label>
             <select v-model="form.id_progetto" class="field-input">
-              <option value="" disabled>Seleziona un progetto</option>
+              <option value="" disabled>{{ $t('tasks.selectProject') }}</option>
               <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.codice }} — {{ p.nome }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Codice</label>
+            <label class="field-label">{{ $t('common.code') }}</label>
             <input v-model="form.codice" type="text" maxlength="4" class="field-input font-mono" placeholder="0000" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Descrizione *</label>
+          <label class="field-label">{{ $t('common.description') }} *</label>
           <input v-model="form.descrizione" type="text" class="field-input" />
         </div>
 
         <div class="grid grid-cols-4 gap-3">
           <div>
-            <label class="field-label">Quantità</label>
+            <label class="field-label">{{ $t('invoices.quantity') }}</label>
             <NumericInput v-model="form.quantita" :decimals="0" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Importo unitario</label>
+            <label class="field-label">{{ $t('invoices.unitAmount') }}</label>
             <NumericInput v-model="form.importo_unitario" :decimals="2" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Aliquota IVA</label>
+            <label class="field-label">{{ $t('invoices.vatRate') }}</label>
             <select v-model.number="form.aliquota_iva" class="field-input">
               <option v-for="r in IVA_RATES" :key="r" :value="r">{{ r }}%</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Sconto</label>
+            <label class="field-label">{{ $t('invoices.discount') }}</label>
             <NumericInput v-model="form.sconto" :decimals="2" placeholder="0" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Imponibile * <span class="text-inksoft font-normal">(auto se quantità+unitario)</span></label>
+            <label class="field-label">{{ $t('invoices.taxable') }} * <span class="text-inksoft font-normal">({{ $t('invoices.autoTaxable') }})</span></label>
             <NumericInput v-model="form.imponibile" :decimals="2" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Imposta <span class="text-inksoft font-normal">(auto da imponibile-sconto × iva)</span></label>
+            <label class="field-label">{{ $t('invoices.tax') }} <span class="text-inksoft font-normal">({{ $t('invoices.autoTax') }})</span></label>
             <NumericInput v-model="form.imposta" :decimals="2" placeholder="0" />
           </div>
         </div>
@@ -176,19 +177,19 @@ export default {
       </div>
 
       <template #footer>
-        <button v-if="isEdit" class="btn btn-danger mr-auto" @click="showDelete = true">Elimina</button>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button v-if="isEdit" class="btn btn-danger mr-auto" @click="showDelete = true">{{ $t('common.delete') }}</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>
 
     <ConfirmDialog
       :open="showDelete"
-      title="Eliminare la riga?"
-      message="L'operazione non è reversibile."
-      confirm-label="Elimina"
+      :title="$t('invoices.deleteRowTitle')"
+      :message="$t('common.irreversible')"
+      :confirm-label="$t('common.delete')"
       danger
       :loading="deleting"
       @confirm="confirmDelete"

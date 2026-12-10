@@ -43,6 +43,16 @@ export function statusLabel(raw) {
   return i18n.global.te(key) ? i18n.global.t(key) : String(raw);
 }
 
+/**
+ * Etichetta tradotta di un codice (tipo documento 'TD01', modalita' di pagamento 'MP05'...):
+ * cerca `<gruppo>.<codice>`, altrimenti mostra il codice cosi' com'e'.
+ */
+export function codeLabel(group, code) {
+  if (code === null || code === undefined || code === '') return '';
+  const key = group + '.' + String(code).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  return i18n.global.te(key) ? i18n.global.t(key) : String(code);
+}
+
 export function currentLocale() {
   return i18n.global.locale.value;
 }

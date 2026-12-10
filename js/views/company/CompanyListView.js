@@ -10,11 +10,11 @@ import CompanyFormModal from './CompanyFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
 
 const COLUMNS_FULL = [
-  { key: 'name', label: 'Ragione sociale' },
-  { key: 'piva', label: 'P.IVA', mono: true },
-  { key: 'occupied_seats', label: 'Utenti', class: 'text-right' },
-  { key: 'seats', label: 'Posti', class: 'text-right' },
-  { key: 'stato', label: 'Stato' },
+  { key: 'name', labelKey: 'company.legalName' },
+  { key: 'piva', labelKey: 'clients.vat', mono: true },
+  { key: 'occupied_seats', labelKey: 'users.title', class: 'text-right' },
+  { key: 'seats', labelKey: 'company.seats', class: 'text-right' },
+  { key: 'stato', labelKey: 'common.status' },
 ];
 
 export default {
@@ -57,19 +57,19 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Company</h1>
-        <button v-if="isSuperAdmin" class="btn btn-primary" @click="showCreate = true">+ Nuova company</button>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('company.title') }}</h1>
+        <button v-if="isSuperAdmin" class="btn btn-primary" @click="showCreate = true">{{ $t('company.new') }}</button>
       </div>
 
       <div v-if="isSuperAdmin" class="flex flex-wrap gap-3 mb-4">
-        <SearchInput v-model="search" placeholder="Cerca per ragione sociale o P.IVA…" />
+        <SearchInput v-model="search" :placeholder="$t('company.searchPlaceholder')" />
       </div>
 
       <DataTable
         :columns="COLUMNS"
         :rows="companies"
         :loading="loading"
-        empty-message="Nessuna company trovata."
+        :empty-message="$t('company.empty')"
         @row-click="openCompany"
       >
         <template #cell-occupied_seats="{ row }">{{ row.occupied_seats }}</template>
