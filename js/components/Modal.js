@@ -57,7 +57,7 @@ export default {
                 <h2 class="font-display font-semibold text-base text-ink">{{ title }}</h2>
                 <button
                   class="btn btn-ghost btn-sm !px-1.5"
-                  aria-label="Chiudi"
+                  :aria-label="$t('common.close')"
                   @click="$emit('close')"
                 >✕</button>
               </div>

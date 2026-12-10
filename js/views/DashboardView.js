@@ -100,7 +100,7 @@ export default {
             :class="type === activeType ? 'border-brand text-brand font-medium' : 'border-transparent text-inksoft hover:text-ink'"
             @click="selectTab(type)"
           >
-            {{ DASHBOARD_META[type]?.label || type }}
+            {{ DASHBOARD_META[type] ? $t('dashboards.' + type) : type }}
           </button>
         </div>
         <div v-else class="mb-5 mt-1"></div>
