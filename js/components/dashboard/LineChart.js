@@ -142,7 +142,7 @@ export default {
   },
   template: /* html */ `
     <div ref="wrapper">
-      <div v-if="isEmpty" class="text-sm text-inksoft py-8 text-center">Nessun dato disponibile</div>
+      <div v-if="isEmpty" class="text-sm text-inksoft py-8 text-center">{{ $t('charts.noData') }}</div>
       <div v-else-if="isSinglePoint">
         <div class="flex flex-wrap gap-6">
           <div v-for="(s, si) in series" :key="s.name">
@@ -182,7 +182,7 @@ export default {
                 :fill="p.forecast ? '#fff' : line.color"
                 :stroke="line.color" :stroke-width="p.forecast ? 1.5 : 0"
               >
-                <title>{{ line.name }}{{ p.forecast ? ' (previsionale)' : '' }} — {{ labels[i] }}: {{ valueFormatter(p.v) }}</title>
+                <title>{{ line.name }}{{ p.forecast ? ' (' + $t('charts.forecast') + ')' : '' }} — {{ labels[i] }}: {{ valueFormatter(p.v) }}</title>
               </circle>
             </g>
             <g v-for="lp in labelPositions" :key="lp.i">

@@ -4,6 +4,7 @@ import { clientsApi } from '../../api/clients.js';
 import { usersApi } from '../../api/users.js';
 import { ApiError } from '../../api/http.js';
 import { ROLE_GROUPS, usersInRoles } from '../../utils/roles.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({
   intestazione: '', piva: '', cf: '', pec: '', sede: '', telefono: '', mail: '', dettagli: '',
@@ -61,12 +62,12 @@ export default {
     async function save() {
       errors.value = [];
       if (!isEdit.value) {
-        if (!form.intestazione.trim()) { errors.value = ["L'intestazione è obbligatoria"]; return; }
-        if (!form.piva.trim()) { errors.value = ['La P.IVA è obbligatoria']; return; }
-        if (!form.pec.trim()) { errors.value = ['La PEC è obbligatoria']; return; }
-        if (!form.sede.trim()) { errors.value = ['La sede è obbligatoria']; return; }
-        if (!form.assegnatario) { errors.value = ["L'assegnatario è obbligatorio"]; return; }
-        if (!form.supervisor) { errors.value = ['Il supervisore è obbligatorio']; return; }
+        if (!form.intestazione.trim()) { errors.value = [t('clients.errHeading')]; return; }
+        if (!form.piva.trim()) { errors.value = [t('clients.errVat')]; return; }
+        if (!form.pec.trim()) { errors.value = [t('clients.errPec')]; return; }
+        if (!form.sede.trim()) { errors.value = [t('clients.errSeat')]; return; }
+        if (!form.assegnatario) { errors.value = [t('clients.errAssignee')]; return; }
+        if (!form.supervisor) { errors.value = [t('clients.errSupervisor')]; return; }
       }
 
       saving.value = true;
@@ -77,7 +78,7 @@ export default {
           : await clientsApi.create(payload);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -89,42 +90,42 @@ export default {
     return { form, errors, saving, isEdit, users, loadingUsers, assigneeOptions, supervisorOptions, save };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica cliente' : 'Nuovo cliente'" size="md" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('clients.editTitle') : $t('clients.newTitle')" size="md" @close="$emit('close')">
       <div class="space-y-3">
         <div>
-          <label class="field-label">Intestazione *</label>
+          <label class="field-label">{{ $t('clients.heading') }} *</label>
           <input v-model="form.intestazione" type="text" class="field-input" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">P.IVA *</label>
+            <label class="field-label">{{ $t('clients.vat') }} *</label>
             <input v-model="form.piva" type="text" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Codice fiscale</label>
+            <label class="field-label">{{ $t('clients.taxCode') }}</label>
             <input v-model="form.cf" type="text" class="field-input" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Sede *</label>
-          <input v-model="form.sede" type="text" placeholder="via, cap, città, provincia, nazione" class="field-input" />
+          <label class="field-label">{{ $t('clients.seat') }} *</label>
+          <input v-model="form.sede" type="text" :placeholder="$t('clients.seatHint')" class="field-input" />
         </div>
 
         <!-- Assegnatario/Supervisor: sempre selezionati da un utente esistente, mai testo libero -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Assegnatario *</label>
+            <label class="field-label">{{ $t('common.assignee') }} *</label>
             <select v-model="form.assegnatario" class="field-input" :disabled="loadingUsers">
-              <option value="">{{ loadingUsers ? 'Caricamento…' : 'Seleziona un utente' }}</option>
+              <option value="">{{ loadingUsers ? $t('common.loading') : $t('common.selectUser') }}</option>
               <option v-for="u in assigneeOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Supervisore *</label>
+            <label class="field-label">{{ $t('clients.supervisor') }} *</label>
             <select v-model="form.supervisor" class="field-input" :disabled="loadingUsers">
-              <option value="">{{ loadingUsers ? 'Caricamento…' : 'Seleziona un utente' }}</option>
+              <option value="">{{ loadingUsers ? $t('common.loading') : $t('common.selectUser') }}</option>
               <option v-for="u in supervisorOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
@@ -132,22 +133,22 @@ export default {
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Email</label>
+            <label class="field-label">{{ $t('common.email') }}</label>
             <input v-model="form.mail" type="email" class="field-input" />
           </div>
           <div>
-            <label class="field-label">PEC *</label>
+            <label class="field-label">{{ $t('clients.pec') }} *</label>
             <input v-model="form.pec" type="email" class="field-input" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Telefono</label>
+          <label class="field-label">{{ $t('common.phone') }}</label>
           <input v-model="form.telefono" type="text" class="field-input" />
         </div>
 
         <div>
-          <label class="field-label">Note</label>
+          <label class="field-label">{{ $t('common.notes') }}</label>
           <textarea v-model="form.dettagli" rows="2" maxlength="500" class="field-input resize-none"></textarea>
         </div>
 
@@ -157,9 +158,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>

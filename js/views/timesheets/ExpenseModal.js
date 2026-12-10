@@ -77,7 +77,7 @@ export default {
         </div>
         <div>
           <label class="field-label">Importo ({{ currencySymbol() }}) *</label>
-          <NumericInput v-model="form.value" placeholder="0,00" class="field-input" />
+          <NumericInput v-model="form.value" class="field-input" />
         </div>
         <div>
           <label class="field-label">Note</label>

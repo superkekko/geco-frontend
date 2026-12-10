@@ -5,6 +5,7 @@ import { clientsApi } from '../../api/clients.js';
 import { usersApi } from '../../api/users.js';
 import { ApiError } from '../../api/http.js';
 import { ROLE_GROUPS, usersInRoles } from '../../utils/roles.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({
   codice: '', nome: '', client_id: '', tipologia: '', stato: '', dettagli: '',
@@ -89,12 +90,12 @@ export default {
 
     async function save() {
       errors.value = [];
-      if (!isEdit.value && !form.codice.trim()) { errors.value = ['Il codice è obbligatorio']; return; }
-      if (!form.nome.trim()) { errors.value = ['Il nome è obbligatorio']; return; }
-      if (!isEdit.value && !form.sato) { errors.value = ['Lo stato è obbligatorio']; return; }
-      if (!isEdit.value && !form.client_id) { errors.value = ['Il cliente è obbligatorio']; return; }
-      if (!isEdit.value && !form.manager) { errors.value = ['Il project manager è obbligatorio']; return; }
-      if (!isEdit.value && !form.venditore) { errors.value = ['Il venditore è obbligatorio']; return; }
+      if (!isEdit.value && !form.codice.trim()) { errors.value = [t('projects.errCode')]; return; }
+      if (!form.nome.trim()) { errors.value = [t('projects.errName')]; return; }
+      if (!isEdit.value && !form.stato) { errors.value = [t('projects.errStatus')]; return; }
+      if (!isEdit.value && !form.client_id) { errors.value = [t('projects.errClient')]; return; }
+      if (!isEdit.value && !form.manager) { errors.value = [t('projects.errManager')]; return; }
+      if (!isEdit.value && !form.venditore) { errors.value = [t('projects.errSeller')]; return; }
 
       saving.value = true;
       try {
@@ -104,7 +105,7 @@ export default {
           : await projectsApi.create(payload);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -122,46 +123,46 @@ export default {
     };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica progetto' : 'Nuovo progetto'" size="lg" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('projects.editTitle') : $t('projects.newTitle')" size="lg" @close="$emit('close')">
       <div class="space-y-3">
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="field-label">Codice *</label>
+            <label class="field-label">{{ $t('common.code') }} *</label>
             <input v-model="form.codice" type="text" class="field-input font-mono" :disabled="isEdit" placeholder="PRJ-001" />
           </div>
           <div class="col-span-2">
-            <label class="field-label">Nome *</label>
+            <label class="field-label">{{ $t('projects.name') }} *</label>
             <input v-model="form.nome" type="text" class="field-input" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Cliente *</label>
+            <label class="field-label">{{ $t('common.client') }} *</label>
             <select v-model="form.client_id" class="field-input" :disabled="loadingOptions">
-              <option value="" disabled>{{ loadingOptions ? 'Caricamento…' : 'Seleziona un cliente' }}</option>
+              <option value="" disabled>{{ loadingOptions ? $t('common.loading') : $t('projects.selectClient') }}</option>
               <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.intestazione }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Tipologia</label>
+            <label class="field-label">{{ $t('projects.kind') }}</label>
             <input v-model="form.tipologia" type="text" class="field-input" />
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="field-label">Stato *</label>
+            <label class="field-label">{{ $t('common.status') }} *</label>
             <select v-model="form.stato" class="field-input">
-              <option v-for="s in PROJECT_STATUSES" :key="s" :value="s">{{ s }}</option>
+              <option v-for="s in PROJECT_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Data apertura</label>
+            <label class="field-label">{{ $t('projects.openDate') }}</label>
             <input v-model="form.data_apertura" type="date" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Data chiusura</label>
+            <label class="field-label">{{ $t('projects.closeDate') }}</label>
             <input v-model="form.data_chiusura" type="date" class="field-input" />
           </div>
         </div>
@@ -169,16 +170,16 @@ export default {
         <!-- Team di progetto: sempre selezionati da un utente esistente, mai testo libero -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Project Manager *</label>
+            <label class="field-label">{{ $t('projects.manager') }} *</label>
             <select v-model="form.manager" class="field-input" :disabled="loadingOptions">
-              <option value="">{{ loadingOptions ? 'Caricamento…' : 'Seleziona un utente' }}</option>
+              <option value="">{{ loadingOptions ? $t('common.loading') : $t('common.selectUser') }}</option>
               <option v-for="u in managerOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Supervisor</label>
+            <label class="field-label">{{ $t('clients.supervisorShort') }}</label>
             <select v-model="form.supervisor" class="field-input" :disabled="loadingOptions">
-              <option value="">Nessuno</option>
+              <option value="">{{ $t('common.none') }}</option>
               <option v-for="u in supervisorOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
@@ -186,23 +187,23 @@ export default {
 
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="field-label">PMO</label>
+            <label class="field-label">{{ $t('projects.pmo') }}</label>
             <select v-model="form.pmo" class="field-input" :disabled="loadingOptions">
-              <option value="">Nessuno</option>
+              <option value="">{{ $t('common.none') }}</option>
               <option v-for="u in pmoOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Venditore *</label>
+            <label class="field-label">{{ $t('projects.seller') }} *</label>
             <select v-model="form.venditore" class="field-input" :disabled="loadingOptions">
-              <option value="">{{ loadingOptions ? 'Caricamento…' : 'Seleziona un utente' }}</option>
+              <option value="">{{ loadingOptions ? $t('common.loading') : $t('common.selectUser') }}</option>
               <option v-for="u in venditoreOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Team leader tecnico</label>
+            <label class="field-label">{{ $t('projects.techLead') }}</label>
             <select v-model="form.tecnico" class="field-input" :disabled="loadingOptions">
-              <option value="">Nessuno</option>
+              <option value="">{{ $t('common.none') }}</option>
               <option v-for="u in tecnicoOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
@@ -210,21 +211,21 @@ export default {
 
         <div class="grid grid-cols-3 gap-3">
          <div>
-           <label class="field-label">Avanzamento (%)</label>
+           <label class="field-label">{{ $t('common.progressPct') }}</label>
            <NumericInput v-model="form.avanzamento" :decimals="0" placeholder="0" />
          </div>
           <div>
-            <label class="field-label">Budget ricavo</label>
+            <label class="field-label">{{ $t('projects.budgetRevenue') }}</label>
             <NumericInput v-model="form.bc_ricavo" :decimals="2" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Budget costo</label>
+            <label class="field-label">{{ $t('projects.budgetCost') }}</label>
             <NumericInput v-model="form.bc_costo" :decimals="2" placeholder="0" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Dettagli</label>
+          <label class="field-label">{{ $t('common.details') }}</label>
           <textarea v-model="form.dettagli" rows="2" maxlength="500" class="field-input resize-none"></textarea>
         </div>
 
@@ -234,9 +235,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>

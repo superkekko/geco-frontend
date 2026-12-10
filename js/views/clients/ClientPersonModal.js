@@ -2,6 +2,7 @@ import { reactive, watch, ref } from 'vue';
 import Modal from '../../components/Modal.js';
 import { clientsApi } from '../../api/clients.js';
 import { ApiError } from '../../api/http.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({ nominativo: '', telefono: '', mail: '', posizione: '' });
 
@@ -29,7 +30,7 @@ export default {
 
     async function save() {
       if (!form.nominativo.trim()) {
-        errors.value = ['Il nominativo è obbligatorio'];
+        errors.value = [t('clients.errPersonName')];
         return;
       }
       errors.value = [];
@@ -40,7 +41,7 @@ export default {
           : await clientsApi.addPerson(props.clientId, form);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? [e.message] : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -49,23 +50,23 @@ export default {
     return { form, errors, saving, isEdit, save };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica contatto' : 'Nuovo contatto'" size="sm" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('clients.editPerson') : $t('clients.newPerson')" size="sm" @close="$emit('close')">
       <div class="space-y-3">
         <div>
-          <label class="field-label">Nominativo *</label>
+          <label class="field-label">{{ $t('clients.personName') }} *</label>
           <input v-model="form.nominativo" type="text" class="field-input" />
         </div>
         <div>
-          <label class="field-label">Posizione</label>
-          <input v-model="form.posizione" type="text" placeholder="es. Responsabile acquisti" class="field-input" />
+          <label class="field-label">{{ $t('clients.position') }}</label>
+          <input v-model="form.posizione" type="text" :placeholder="$t('clients.positionHint')" class="field-input" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Telefono</label>
+            <label class="field-label">{{ $t('common.phone') }}</label>
             <input v-model="form.telefono" type="text" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Email</label>
+            <label class="field-label">{{ $t('common.email') }}</label>
             <input v-model="form.mail" type="email" class="field-input" />
           </div>
         </div>
@@ -76,9 +77,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>

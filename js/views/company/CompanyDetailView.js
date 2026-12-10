@@ -255,11 +255,11 @@ export default {
               </div>
               <div>
                 <label class="field-label">Importo</label>
-                <NumericInput v-model="billingForm.importo" placeholder="0,00" class="field-input" />
+                <NumericInput v-model="billingForm.importo" class="field-input" />
               </div>
               <div>
                 <label class="field-label">Sconto</label>
-                <NumericInput v-model="billingForm.sconto" placeholder="0,00" class="field-input" />
+                <NumericInput v-model="billingForm.sconto" class="field-input" />
               </div>
               <div>
                 <label class="field-label">Posti (seats)</label>

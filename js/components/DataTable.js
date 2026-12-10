@@ -2,7 +2,7 @@
  * Tabella dati generica, riusata da tutte le viste lista (Clienti, Progetti, ecc.).
  *
  * Props:
- *  - columns: [{ key, label, mono?: bool, class?: string }]
+ *  - columns: [{ key, label?, labelKey? (chiave i18n), mono?: bool, class?: string }]
  *  - rows: array di oggetti
  *  - rowKey: nome del campo usato come chiave (default 'id')
  *  - loading, emptyMessage
@@ -35,7 +35,7 @@ export default {
               class="px-4 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide"
               :class="col.class"
             >
-              {{ col.label }}
+              {{ col.labelKey ? $t(col.labelKey) : col.label }}
             </th>
           </tr>
         </thead>

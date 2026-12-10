@@ -9,11 +9,11 @@ import ClientFormModal from './ClientFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
 
 const COLUMNS = [
-  { key: 'intestazione', label: 'Cliente' },
-  { key: 'piva', label: 'P.IVA', mono: true },
-  { key: 'mail', label: 'Email' },
-  { key: 'assegnatario', label: 'Assegnatario' },
-  { key: 'status', label: 'Stato' },
+  { key: 'intestazione', labelKey: 'common.client' },
+  { key: 'piva', labelKey: 'clients.vat', mono: true },
+  { key: 'mail', labelKey: 'common.email' },
+  { key: 'assegnatario', labelKey: 'common.assignee' },
+  { key: 'status', labelKey: 'common.status' },
 ];
 
 export default {
@@ -45,16 +45,16 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Clienti</h1>
-        <button class="btn btn-primary" @click="showCreate = true">+ Nuovo cliente</button>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('clients.title') }}</h1>
+        <button class="btn btn-primary" @click="showCreate = true">{{ $t('clients.new') }}</button>
       </div>
 
       <div class="flex flex-wrap gap-3 mb-4">
-        <SearchInput v-model="search" placeholder="Cerca per nome, P.IVA o email…" />
+        <SearchInput v-model="search" :placeholder="$t('clients.searchPlaceholder')" />
         <select v-model="filters.status" class="field-input max-w-[10rem]">
-          <option value="">Tutti gli stati</option>
-          <option value="attivo">Attivo</option>
-          <option value="sospeso">Sospeso</option>
+          <option value="">{{ $t('common.allStatuses') }}</option>
+          <option value="attivo">{{ $status('attivo') }}</option>
+          <option value="sospeso">{{ $status('sospeso') }}</option>
         </select>
       </div>
 
@@ -62,7 +62,7 @@ export default {
         :columns="COLUMNS"
         :rows="clients"
         :loading="loading"
-        empty-message="Nessun cliente trovato."
+        :empty-message="$t('clients.empty')"
         @row-click="openClient"
       >
         <template #cell-status="{ row }">
