@@ -8,10 +8,12 @@ import InvoiceFormModal from './InvoiceFormModal.js';
 import InvoiceRowModal from './InvoiceRowModal.js';
 import { ApiError } from '../../api/http.js';
 import { formatMoney } from '../../utils/format.js';
+import { codeLabel } from '../../i18n/index.js';
+import { t } from '../../i18n/index.js';
 
 const TABS = [
-  { key: 'info', label: 'Informazioni' },
-  { key: 'rows', label: 'Righe' },
+  { key: 'info', labelKey: 'common.info' },
+  { key: 'rows', labelKey: 'invoices.rows' },
 ];
 
 const STATUS_TONES = { bozza: 'accent', confermata: 'success', inviata: 'info', pagata: 'success', annullata: 'danger' };
@@ -67,7 +69,7 @@ export default {
         await invoicesApi.remove(props.id);
         router.push({ name: 'invoices-list' });
       } catch (e) {
-        deleteError.value = e instanceof ApiError ? e.message : 'Errore imprevisto, riprova.';
+        deleteError.value = e instanceof ApiError ? e.message : t('common.unexpectedError');
       } finally {
         deleting.value = false;
       }
@@ -80,7 +82,7 @@ export default {
         invoice.value = await invoicesApi.changeStatus(props.id, status);
       } catch (e) {
         // 400 (transizione non permessa, es. solo le bozze si confermano) o 403 (manca invoice-superadmin)
-        statusError.value = e instanceof ApiError ? e.message : 'Errore imprevisto, riprova.';
+        statusError.value = e instanceof ApiError ? e.message : t('common.unexpectedError');
       } finally {
         changingStatus.value = false;
       }
@@ -92,7 +94,7 @@ export default {
       try {
         await invoicesApi.downloadPdf(props.id);
       } catch (e) {
-        downloadError.value = e instanceof ApiError ? e.message : 'Download PDF non riuscito';
+        downloadError.value = e instanceof ApiError ? e.message : t('invoices.pdfFailed');
       } finally {
         downloadingPdf.value = false;
       }
@@ -104,7 +106,7 @@ export default {
       try {
         await invoicesApi.downloadXml(props.id);
       } catch (e) {
-        downloadError.value = e instanceof ApiError ? e.message : 'Download XML non riuscito';
+        downloadError.value = e instanceof ApiError ? e.message : t('invoices.xmlFailed');
       } finally {
         downloadingXml.value = false;
       }
@@ -132,11 +134,11 @@ export default {
     
     // Funzioni helper per la formattazione dei codici in etichette descrittive
     function formatTipoDoc(code) {
-      return INVOICE_TIPO_DOC[code] || code || '—';
+      return codeLabel('docTypes', code) || '—';
     }
 
     function formatCondPagamento(code) {
-      return TIPI_PAGAMENTO_LABELS[code] || code || '—';
+      return codeLabel('paymentMethods', code) || '—';
     }
 
     const canDelete = computed(() => invoice.value?.can_delete);
@@ -159,12 +161,12 @@ export default {
     };
   },
   template: /* html */ `
-    <div v-if="loading" class="text-sm text-inksoft">Caricamento…</div>
+    <div v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</div>
 
     <div v-else-if="invoice">
       <div class="flex items-start justify-between mb-6">
         <div>
-          <router-link to="/invoices" class="text-sm text-inksoft hover:text-brand">← Fatture</router-link>
+          <router-link to="/invoices" class="text-sm text-inksoft hover:text-brand">{{ $t('invoices.back') }}</router-link>
           <div class="flex items-center gap-3 mt-1">
             <h1 class="font-display font-semibold text-xl text-ink">
               <span class="code-chip">{{ invoice.numero }}</span> {{ formatTipoDoc(invoice.tipo_doc) }}
@@ -181,32 +183,32 @@ export default {
             :disabled="changingStatus"
             @change="onChangeStatus($event.target.value)"
           >
-            <option v-for="s in availableStatuses" :key="s" :value="s">{{ s }}</option>
+            <option v-for="s in availableStatuses" :key="s" :value="s">{{ $status(s) }}</option>
           </select>
           <button
             class="btn btn-secondary"
             :disabled="downloadingPdf"
             @click="downloadPdf"
-          >{{ downloadingPdf ? 'Download…' : 'PDF' }}</button>
+          >{{ downloadingPdf ? $t('invoices.downloading') : 'PDF' }}</button>
           <!-- XML SDI: solo per le fatture emesse in profilo italiano (le company en hanno solo il PDF) -->
           <button
             v-if="(invoice.lingua || 'it') === 'it'"
             class="btn btn-secondary"
             :disabled="downloadingXml"
             @click="downloadXml"
-          >{{ downloadingXml ? 'Download…' : 'XML' }}</button>
+          >{{ downloadingXml ? $t('invoices.downloading') : 'XML' }}</button>
           <button
             class="btn btn-secondary"
             :disabled="!canEdit"
-            :title="canEdit ? '' : 'Solo le fatture in bozza possono essere modificate'"
+            :title="canEdit ? '' : $t('invoices.onlyDraftEdit')"
             @click="showEdit = true"
-          >Modifica</button>
+          >{{ $t('common.edit') }}</button>
           <button
             class="btn btn-danger"
             :disabled="!canDelete"
-            :title="canDelete ? '' : 'Solo le fatture in bozza possono essere eliminate'"
+            :title="canDelete ? '' : $t('invoices.onlyDraftDelete')"
             @click="showDelete = true"
-          >Elimina</button>
+          >{{ $t('common.delete') }}</button>
         </div>
       </div>
 
@@ -215,7 +217,7 @@ export default {
       </div>
 
       <div v-if="!canEdit" class="card border-border bg-paper/60 p-3.5 mb-4">
-        <p class="text-sm text-inksoft">Questa fattura non è più in bozza: testata e righe non sono più modificabili.</p>
+        <p class="text-sm text-inksoft">{{ $t('invoices.notDraft') }}</p>
       </div>
 
       <div v-if="statusError" class="card border-danger/40 bg-danger-light p-3.5 mb-4">
@@ -228,46 +230,46 @@ export default {
           class="pb-2.5 text-sm font-medium border-b-2 -mb-px transition-colors"
           :class="activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-inksoft hover:text-ink'"
           @click="activeTab = tab.key"
-        >{{ tab.label }}</button>
+        >{{ $t(tab.labelKey) }}</button>
       </div>
 
       <!-- Tab: Informazioni -->
       <div v-if="activeTab === 'info'" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="card p-5">
-          <p class="text-xs text-brand font-semibold mb-2 uppercase tracking-wide">Dati fattura</p>
+          <p class="text-xs text-brand font-semibold mb-2 uppercase tracking-wide">{{ $t('invoices.invoiceData') }}</p>
           <dl class="grid grid-cols-[auto_1fr] gap-y-3 gap-x-3 text-sm">
-            <dt class="text-inksoft">Data emissione</dt><dd>{{ invoice.data_emissione }}</dd>
-            <dt class="text-inksoft">Data scadenza</dt><dd>{{ invoice.data_scadenza }}</dd>
-            <dt class="text-inksoft">Cond. pagamento</dt><dd>{{ formatCondPagamento(invoice.cond_pagamento) }}</dd>
-            <dt class="text-inksoft">Descrizione</dt><dd>{{ invoice.descrizione || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('invoices.issueDate') }}</dt><dd>{{ invoice.data_emissione }}</dd>
+            <dt class="text-inksoft">{{ $t('issues.dueDate') }}</dt><dd>{{ invoice.data_scadenza }}</dd>
+            <dt class="text-inksoft">{{ $t('invoices.paymentShort') }}</dt><dd>{{ formatCondPagamento(invoice.cond_pagamento) }}</dd>
+            <dt class="text-inksoft">{{ $t('common.description') }}</dt><dd>{{ invoice.descrizione || '—' }}</dd>
           </dl>
           <div v-if="invoice.note" class="mt-4 pt-4 border-t border-border">
-            <p class="text-xs text-inksoft mb-1">Note</p>
+            <p class="text-xs text-inksoft mb-1">{{ $t('common.notes') }}</p>
             <p class="text-sm whitespace-pre-wrap">{{ invoice.note }}</p>
           </div>
         </div>
 
         <div class="card p-5">
-          <p class="text-xs text-brand font-semibold mb-2 uppercase tracking-wide">Cliente</p>
+          <p class="text-xs text-brand font-semibold mb-2 uppercase tracking-wide">{{ $t('common.client') }}</p>
           <dl class="grid grid-cols-[auto_1fr] gap-y-3 gap-x-3 text-sm">
-            <dt class="text-inksoft">Intestazione</dt><dd>{{ invoice.cli_intestazione }}</dd>
-            <dt class="text-inksoft">P.IVA</dt><dd class="font-mono text-xs">{{ invoice.cli_piva }}</dd>
-            <dt class="text-inksoft">Sede</dt><dd>{{ invoice.cli_sede || '—' }}</dd>
-            <dt class="text-inksoft">PEC</dt><dd class="break-all">{{ invoice.cli_pec || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('clients.heading') }}</dt><dd>{{ invoice.cli_intestazione }}</dd>
+            <dt class="text-inksoft">{{ $t('clients.vat') }}</dt><dd class="font-mono text-xs">{{ invoice.cli_piva }}</dd>
+            <dt class="text-inksoft">{{ $t('clients.seat') }}</dt><dd>{{ invoice.cli_sede || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('clients.pec') }}</dt><dd class="break-all">{{ invoice.cli_pec || '—' }}</dd>
           </dl>
         </div>
 
         <div class="card p-5 bg-brand-dark text-white flex flex-col justify-between">
           <div>
-            <p class="text-xs text-brand-light font-semibold mb-2 uppercase tracking-wide">Totali</p>
+            <p class="text-xs text-brand-light font-semibold mb-2 uppercase tracking-wide">{{ $t('invoices.totals') }}</p>
             <dl class="grid grid-cols-[auto_1fr] gap-y-3 gap-x-3 text-sm">
-              <dt class="text-brand-light">Imponibile</dt><dd class="text-right">{{ formatCurrency(invoice.totals.imponibile) }}</dd>
-              <dt class="text-brand-light">Sconto</dt><dd class="text-right">{{ formatCurrency(invoice.totals.sconto) }}</dd>
-              <dt class="text-brand-light">Imposta</dt><dd class="text-right">{{ formatCurrency(invoice.totals.imposta) }}</dd>
+              <dt class="text-brand-light">{{ $t('invoices.taxable') }}</dt><dd class="text-right">{{ formatCurrency(invoice.totals.imponibile) }}</dd>
+              <dt class="text-brand-light">{{ $t('invoices.discount') }}</dt><dd class="text-right">{{ formatCurrency(invoice.totals.sconto) }}</dd>
+              <dt class="text-brand-light">{{ $t('invoices.tax') }}</dt><dd class="text-right">{{ formatCurrency(invoice.totals.imposta) }}</dd>
             </dl>
           </div>
           <div class="mt-4 pt-3 border-t border-white/20 flex items-baseline justify-between">
-            <span class="text-xs text-brand-light">Totale</span>
+            <span class="text-xs text-brand-light">{{ $t('invoices.total') }}</span>
             <span class="text-2xl font-display font-semibold text-accent">{{ formatCurrency(invoice.totals.totale) }}</span>
           </div>
         </div>
@@ -276,24 +278,24 @@ export default {
       <!-- Tab: Righe -->
       <div v-else-if="activeTab === 'rows'">
         <div class="flex justify-end mb-3">
-          <button v-if="canEdit" class="btn btn-primary btn-sm" @click="openAddRow">+ Nuova riga</button>
+          <button v-if="canEdit" class="btn btn-primary btn-sm" @click="openAddRow">{{ $t('invoices.addRow') }}</button>
         </div>
 
         <div class="card overflow-hidden">
           <table class="w-full text-sm">
             <thead>
               <tr class="border-b border-border bg-paper/70 text-left">
-                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">Commessa</th>
-                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">Descrizione</th>
-                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide text-right">Imponibile</th>
-                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide text-right">Sconto</th>
-                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide text-right">IVA</th>
-                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide text-right">Imposta</th>
+                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">{{ $t('invoices.job') }}</th>
+                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide">{{ $t('common.description') }}</th>
+                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide text-right">{{ $t('invoices.taxable') }}</th>
+                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide text-right">{{ $t('invoices.discount') }}</th>
+                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide text-right">{{ $t('invoices.vat') }}</th>
+                <th class="px-3 py-2.5 font-medium text-inksoft text-xs uppercase tracking-wide text-right">{{ $t('invoices.tax') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="!invoice.rows.length">
-                <td colspan="6" class="px-3 py-8 text-center text-sm text-inksoft">Nessuna riga inserita.</td>
+                <td colspan="6" class="px-3 py-8 text-center text-sm text-inksoft">{{ $t('invoices.noRows') }}</td>
               </tr>
               <tr
                 v-for="row in invoice.rows" :key="row.id"
@@ -326,9 +328,9 @@ export default {
 
       <ConfirmDialog
         :open="showDelete"
-        title="Eliminare la fattura?"
-        :message="deleteError || 'L\\'operazione non è reversibile.'"
-        confirm-label="Elimina"
+        :title="$t('invoices.deleteTitle')"
+        :message="deleteError || $t('common.irreversible')"
+        :confirm-label="$t('common.delete')"
         danger
         :loading="deleting"
         @confirm="onDelete"

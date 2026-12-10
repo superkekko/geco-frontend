@@ -1,7 +1,7 @@
 import { createApp, computed } from 'vue';
 import { router } from './router.js';
 import AppShell from './layout/AppShell.js';
-import { i18n, statusLabel } from './i18n/index.js';
+import { i18n, statusLabel, codeLabel } from './i18n/index.js';
 import NumericInput from './components/NumericInput.js'; // 1. Importa il componente
 
 const App = {
@@ -22,6 +22,7 @@ const app = createApp(App);
 
 app.component('NumericInput', NumericInput); // 2. Registrazione globale
 
+app.config.globalProperties.$code = codeLabel; // {{ $code('docTypes', row.tipo_doc) }}
 app.config.globalProperties.$status = statusLabel; // {{ $status(row.stato) }} nei template
 
 app.use(i18n).use(router).mount('#app');
