@@ -1,6 +1,7 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { filesApi } from '../api/files.js';
 import ConfirmDialog from './ConfirmDialog.js';
+import { localeTag } from '../i18n/index.js';
 
 /**
  * Elenco allegati + upload, riusabile su qualsiasi modulo (client, project,
@@ -103,7 +104,7 @@ export default {
     function formatDate(iso) {
       if (!iso) return '';
       const d = new Date(iso.replace(' ', 'T'));
-      return d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return d.toLocaleDateString(localeTag(), { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
 
     const isEmpty = computed(() => !loading.value && files.value.length === 0);

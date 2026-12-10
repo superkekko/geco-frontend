@@ -2,6 +2,7 @@ import { reactive, ref, computed, onMounted } from 'vue';
 import { usersApi } from '../api/users.js';
 import { dashboardApi } from '../api/dashboard.js';
 import { ApiError } from '../api/http.js';
+import { authStore } from '../auth/authStore.js';
 import { DASHBOARD_META } from './DashboardView.js';
 import ConfirmDialog from '../components/ConfirmDialog.js';
 import SkillFormModal from './profile/SkillFormModal.js';
@@ -96,6 +97,7 @@ export default {
       prefsSaving.value = true;
       try {
         profile.value = await usersApi.updateMe(profile.value.id, { ...prefsForm });
+        authStore.setUserLang(prefsForm.lang);
         prefsSuccess.value = true;
       } catch (e) {
         prefsError.value = e instanceof ApiError ? e.message : 'Salvataggio non riuscito';

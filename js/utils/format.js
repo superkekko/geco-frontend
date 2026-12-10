@@ -1,13 +1,15 @@
 // Formattazioni condivise (stesso stile già usato in InvoiceListView/InvoiceDetailView:
-// Number.toLocaleString('it-IT', ...)) — centralizzate qui per riuso nella dashboard
+// Number.toLocaleString(localeTag(), ...)) — centralizzate qui per riuso nella dashboard
 // e in futuro anche nelle viste fatture, evitando la duplicazione attuale.
 
+import { localeTag } from '../i18n/index.js';
+
 export function formatCurrency(value) {
-  return Number(value || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+  return Number(value || 0).toLocaleString(localeTag(), { style: 'currency', currency: 'EUR' });
 }
 
 export function formatNumber(value, decimals = 0) {
-  return Number(value || 0).toLocaleString('it-IT', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return Number(value || 0).toLocaleString(localeTag(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 export function formatPercent(value, decimals = 1) {

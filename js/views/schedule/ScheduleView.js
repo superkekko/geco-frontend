@@ -1,6 +1,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { scheduleApi } from '../../api/schedule.js';
 import ScheduleFormModal from './ScheduleFormModal.js';
+import { localeTag } from '../../i18n/index.js';
 
 function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
 function addMonths(d, n) { return new Date(d.getFullYear(), d.getMonth() + n, 1); }
@@ -31,7 +32,7 @@ export default {
         const offsetPct = (daysBetween(windowStart.value, m) / windowSpanDays.value) * 100;
         labels.push({
           key: m.toISOString(),
-          label: m.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }),
+          label: m.toLocaleDateString(localeTag(), { month: 'long', year: 'numeric' }),
           offsetPct,
         });
       }

@@ -9,6 +9,7 @@ import PaginationBar from '../../components/PaginationBar.js';
 import StatusBadge from '../../components/StatusBadge.js';
 import InvoiceFormModal from './InvoiceFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
+import { localeTag } from '../../i18n/index.js';
 
 const COLUMNS_BASE = [
   { key: 'numero', label: 'Numero', mono: true },
@@ -61,7 +62,7 @@ export default {
 
     function formatCurrency(value) {
       if (value === null || value === undefined || value === '') return '—';
-      return Number(value).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+      return Number(value).toLocaleString(localeTag(), { style: 'currency', currency: 'EUR' });
     }
     
     function formatTipoDoc(code) {

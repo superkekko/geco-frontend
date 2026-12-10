@@ -1,6 +1,8 @@
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { authStore } from '../auth/authStore.js';
+import { t } from '../i18n/index.js';
+import LangSwitch from '../components/LangSwitch.js';
 
 // Stessa regola applicata dal backend (AuthController::validatePasswordStrength).
 const PASSWORD_RULES = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
@@ -8,6 +10,7 @@ const PASSWORD_RULES = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
 // Pagina pubblica raggiunta dal link ricevuto via email (reset password o primo accesso).
 export default {
   name: 'ResetPasswordView',
+  components: { LangSwitch },
   props: { token: { type: String, required: true } },
   setup(props) {
     const router = useRouter();
@@ -22,11 +25,11 @@ export default {
     async function onSubmit() {
       errors.value = [];
       if (password.value !== confirm.value) {
-        errors.value = ['Le due password non coincidono'];
+        errors.value = [t('auth.mismatch')];
         return;
       }
       if (!PASSWORD_RULES.test(password.value)) {
-        errors.value = ['La password deve avere almeno 8 caratteri, una maiuscola, una minuscola, un numero e un carattere speciale'];
+        errors.value = [t('auth.weakPassword')];
         return;
       }
 
@@ -35,7 +38,7 @@ export default {
         await authStore.resetPassword(props.token, password.value, confirm.value);
         router.push({ name: 'login', query: { reset: '1' } });
       } catch (e) {
-        errors.value = e.validation?.length ? e.validation : [e.message || 'Impossibile aggiornare la password'];
+        errors.value = e.validation?.length ? e.validation : [e.message || t('auth.resetFailed')];
       } finally {
         loading.value = false;
       }
@@ -48,21 +51,21 @@ export default {
       <div class="card w-full max-w-sm p-7">
         <div class="mb-6 text-center">
           <span class="font-display font-bold text-2xl text-ink tracking-tight">GECO</span>
-          <p class="text-sm text-inksoft mt-1">Imposta la tua password</p>
+          <p class="text-sm text-inksoft mt-1">{{ $t('auth.resetTitle') }}</p>
         </div>
 
         <form class="space-y-4" @submit.prevent="onSubmit">
           <div>
-            <label class="field-label">Nuova password</label>
+            <label class="field-label">{{ $t('auth.newPassword') }}</label>
             <input v-model="password" type="password" autocomplete="new-password" required class="field-input" />
             <p class="text-xs text-inksoft mt-1">
-              Almeno 8 caratteri, con maiuscola, minuscola, numero e carattere speciale.
+              {{ $t('auth.passwordRules') }}
             </p>
           </div>
           <div>
-            <label class="field-label">Conferma password</label>
+            <label class="field-label">{{ $t('auth.confirmPassword') }}</label>
             <input v-model="confirm" type="password" autocomplete="new-password" required class="field-input" />
-            <p v-if="mismatch" class="field-error">Le due password non coincidono</p>
+            <p v-if="mismatch" class="field-error">{{ $t('auth.mismatch') }}</p>
           </div>
 
           <ul v-if="errors.length" class="field-error space-y-1">
@@ -70,14 +73,15 @@ export default {
           </ul>
 
           <button type="submit" class="btn btn-primary w-full" :disabled="loading">
-            {{ loading ? 'Salvataggio…' : 'Salva la password' }}
+            {{ loading ? $t('auth.saving') : $t('auth.savePassword') }}
           </button>
           <p class="text-center text-sm">
             <router-link :to="{ name: 'forgot-password' }" class="text-inksoft hover:text-ink underline">
-              Il link è scaduto? Richiedine un altro
+              {{ $t('auth.linkExpired') }}
             </router-link>
           </p>
         </form>
+        <LangSwitch />
       </div>
     </div>
   `,
