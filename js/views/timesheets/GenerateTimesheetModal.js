@@ -5,6 +5,7 @@ import { usersApi } from '../../api/users.js';
 import { authStore } from '../../auth/authStore.js';
 import { ApiError } from '../../api/http.js';
 import { hasRole, TIMESHEET_GENERATE_FOR_OTHERS } from '../../utils/roles.js';
+import { t } from '../../i18n/index.js';
 
 function currentPeriod() {
   const now = new Date();
@@ -47,7 +48,7 @@ export default {
         const timesheet = await timesheetsApi.generate(form.period, form.forOther ? form.user_id : null);
         emit('generated', timesheet);
       } catch (e) {
-        errors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? [e.message] : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -56,22 +57,22 @@ export default {
     return { form, users, errors, saving, authStore, canGenerateForOthers, save };
   },
   template: /* html */ `
-    <Modal :open="open" title="Genera timesheet" size="sm" @close="$emit('close')">
+    <Modal :open="open" :title="$t('timesheets.generate')" size="sm" @close="$emit('close')">
       <div class="space-y-3">
         <div>
-          <label class="field-label">Mese *</label>
+          <label class="field-label">{{ $t('timesheets.month') }} *</label>
           <input v-model="form.period" type="month" class="field-input" />
         </div>
 
         <label v-if="canGenerateForOthers" class="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" v-model="form.forOther" class="accent-brand w-4 h-4" />
-          Genera per un altro utente
+          {{ $t('timesheets.forOther') }}
         </label>
 
         <div v-if="canGenerateForOthers && form.forOther">
-          <label class="field-label">Utente</label>
+          <label class="field-label">{{ $t('common.user') }}</label>
           <select v-model="form.user_id" class="field-input">
-            <option value="">Seleziona un utente</option>
+            <option value="">{{ $t('common.selectUser') }}</option>
             <option v-for="u in users" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
           </select>
         </div>
@@ -82,9 +83,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Generazione…' : 'Genera' }}
+          {{ saving ? $t('timesheets.generating') : $t('timesheets.generateShort') }}
         </button>
       </template>
     </Modal>

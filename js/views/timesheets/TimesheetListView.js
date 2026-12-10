@@ -10,29 +10,29 @@ import { usePaginatedList } from '../../utils/usePaginatedList.js';
 import { formatCurrency } from '../../utils/format.js';
 
 const COLUMNS = [
-  { key: 'period', label: 'Periodo', mono: true },
-  { key: 'user_name', label: 'Utente' },
-  { key: 'ore_ferie', label: 'Ferie', class: 'text-right tabular-nums' },
-  { key: 'ore_permesso', label: 'Permessi', class: 'text-right tabular-nums' },
-  { key: 'spese_totali', label: 'Spese totali', class: 'text-right tabular-nums' },
-  { key: 'ore_straordinario', label: 'Straordinari', class: 'text-right tabular-nums' },
-  { key: 'status', label: 'Stato' },
+  { key: 'period', labelKey: 'timesheets.period', mono: true },
+  { key: 'user_name', labelKey: 'common.user' },
+  { key: 'ore_ferie', labelKey: 'timesheets.leave', class: 'text-right tabular-nums' },
+  { key: 'ore_permesso', labelKey: 'timesheets.permits', class: 'text-right tabular-nums' },
+  { key: 'spese_totali', labelKey: 'timesheets.totalExpenses', class: 'text-right tabular-nums' },
+  { key: 'ore_straordinario', labelKey: 'timesheets.overtime', class: 'text-right tabular-nums' },
+  { key: 'status', labelKey: 'common.status' },
 ];
 
 const COUNTER_COLUMNS = [
-  { key: 'name', label: 'Utente' },
-  { key: 'ferie_disponibili', label: 'Ferie disponibili', class: 'text-right tabular-nums' },
-  { key: 'ferie_consumate', label: 'Ferie consumate', class: 'text-right tabular-nums' },
-  { key: 'ferie_totali', label: 'Ferie totali', class: 'text-right tabular-nums' },
-  { key: 'permessi_disponibili', label: 'Permessi disponibili', class: 'text-right tabular-nums' },
-  { key: 'permessi_consumate', label: 'Permessi consumati', class: 'text-right tabular-nums' },
-  { key: 'permessi_totali', label: 'Permessi totali', class: 'text-right tabular-nums' },
+  { key: 'name', labelKey: 'common.user' },
+  { key: 'ferie_disponibili', labelKey: 'timesheets.leaveAvailable', class: 'text-right tabular-nums' },
+  { key: 'ferie_consumate', labelKey: 'timesheets.leaveUsed', class: 'text-right tabular-nums' },
+  { key: 'ferie_totali', labelKey: 'timesheets.leaveTotal', class: 'text-right tabular-nums' },
+  { key: 'permessi_disponibili', labelKey: 'timesheets.permitsAvailable', class: 'text-right tabular-nums' },
+  { key: 'permessi_consumate', labelKey: 'timesheets.permitsUsed', class: 'text-right tabular-nums' },
+  { key: 'permessi_totali', labelKey: 'timesheets.permitsTotal', class: 'text-right tabular-nums' },
 ];
 
 const STATUS_TONES = { aperto: 'accent', inviato: 'info', approvato: 'success' };
 const TABS = [
-  { key: 'elenco', label: 'Elenco' },
-  { key: 'contatori', label: 'Ferie e permessi' },
+  { key: 'elenco', labelKey: 'timesheets.list' },
+  { key: 'contatori', labelKey: 'timesheets.counters' },
 ];
 
 export default {
@@ -91,8 +91,8 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Timesheet</h1>
-        <button v-if="activeTab === 'elenco'" class="btn btn-primary" @click="showGenerate = true">+ Genera timesheet</button>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('timesheets.title') }}</h1>
+        <button v-if="activeTab === 'elenco'" class="btn btn-primary" @click="showGenerate = true">{{ $t('timesheets.generateNew') }}</button>
       </div>
 
       <div class="flex gap-1 border-b border-border mb-4">
@@ -101,15 +101,15 @@ export default {
           class="px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors"
           :class="activeTab === t.key ? 'border-accent text-accent' : 'border-transparent text-inksoft hover:text-ink'"
           @click="activeTab = t.key"
-        >{{ t.label }}</button>
+        >{{ $t(t.labelKey) }}</button>
       </div>
 
       <div v-if="activeTab === 'elenco'">
         <div class="flex flex-wrap gap-3 mb-4">
-          <SearchInput v-model="search" placeholder="Cerca per utente o periodo…" />
+          <SearchInput v-model="search" :placeholder="$t('timesheets.searchPlaceholder')" />
           <label class="flex items-center gap-2 text-sm text-inksoft select-none">
             <input type="checkbox" v-model="hideClosed" class="rounded border-border" />
-            Nascondi approvati
+            {{ $t('timesheets.hideApproved') }}
           </label>
         </div>
 
@@ -117,7 +117,7 @@ export default {
           :columns="COLUMNS"
           :rows="timesheets"
           :loading="loading"
-          empty-message="Nessun timesheet trovato."
+          :empty-message="$t('timesheets.empty')"
           @row-click="openTimesheet"
         >
           <template #cell-ore_ferie="{ row }">{{ row.ore_ferie }}h</template>
@@ -130,27 +130,27 @@ export default {
       </div>
 
       <div v-else>
-        <div v-if="loadingCounters" class="text-sm text-inksoft py-6 text-center">Caricamento…</div>
+        <div v-if="loadingCounters" class="text-sm text-inksoft py-6 text-center">{{ $t('common.loading') }}</div>
         <template v-else-if="counters">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6" v-if="counters.own">
             <div class="card p-4">
-              <h2 class="text-sm font-medium text-ink mb-3">Ferie</h2>
-              <div class="text-2xl font-display font-semibold text-ink">{{ counters.own.ferie.disponibili }} gg <span class="text-sm font-normal text-inksoft">a disposizione</span></div>
-              <div class="text-xs text-inksoft mt-1">{{ counters.own.ferie.consumate }} gg consumate su {{ counters.own.ferie.totali }} gg totali</div>
+              <h2 class="text-sm font-medium text-ink mb-3">{{ $t('timesheets.leave') }}</h2>
+              <div class="text-2xl font-display font-semibold text-ink">{{ counters.own.ferie.disponibili }} {{ $t('units.daysShort') }} <span class="text-sm font-normal text-inksoft">{{ $t('timesheets.available') }}</span></div>
+              <div class="text-xs text-inksoft mt-1">{{ $t('timesheets.usedOfTotalDays', { used: counters.own.ferie.consumate, total: counters.own.ferie.totali }) }}</div>
             </div>
             <div class="card p-4">
-              <h2 class="text-sm font-medium text-ink mb-3">Permessi</h2>
-              <div class="text-2xl font-display font-semibold text-ink">{{ counters.own.permessi.disponibili }} h <span class="text-sm font-normal text-inksoft">a disposizione</span></div>
-              <div class="text-xs text-inksoft mt-1">{{ counters.own.permessi.consumate }} h consumate su {{ counters.own.permessi.totali }} h totali</div>
+              <h2 class="text-sm font-medium text-ink mb-3">{{ $t('timesheets.permits') }}</h2>
+              <div class="text-2xl font-display font-semibold text-ink">{{ counters.own.permessi.disponibili }} h <span class="text-sm font-normal text-inksoft">{{ $t('timesheets.available') }}</span></div>
+              <div class="text-xs text-inksoft mt-1">{{ $t('timesheets.usedOfTotalHours', { used: counters.own.permessi.consumate, total: counters.own.permessi.totali }) }}</div>
             </div>
           </div>
 
           <template v-if="counters.all">
-            <h2 class="text-sm font-medium text-ink mb-3">Tutte le persone</h2>
-            <DataTable :columns="COUNTER_COLUMNS" :rows="counters.all" empty-message="Nessuna persona trovata.">
-              <template #cell-ferie_disponibili="{ row }">{{ row.ferie.disponibili }} gg</template>
-              <template #cell-ferie_consumate="{ row }">{{ row.ferie.consumate }} gg</template>
-              <template #cell-ferie_totali="{ row }">{{ row.ferie.totali }} gg</template>
+            <h2 class="text-sm font-medium text-ink mb-3">{{ $t('timesheets.everyone') }}</h2>
+            <DataTable :columns="COUNTER_COLUMNS" :rows="counters.all" :empty-message="$t('timesheets.noPeople')">
+              <template #cell-ferie_disponibili="{ row }">{{ row.ferie.disponibili }} {{ $t('units.daysShort') }}</template>
+              <template #cell-ferie_consumate="{ row }">{{ row.ferie.consumate }} {{ $t('units.daysShort') }}</template>
+              <template #cell-ferie_totali="{ row }">{{ row.ferie.totali }} {{ $t('units.daysShort') }}</template>
               <template #cell-permessi_disponibili="{ row }">{{ row.permessi.disponibili }} h</template>
               <template #cell-permessi_consumate="{ row }">{{ row.permessi.consumate }} h</template>
               <template #cell-permessi_totali="{ row }">{{ row.permessi.totali }} h</template>
