@@ -33,6 +33,16 @@ document.documentElement.lang = i18n.global.locale.value;
 /** Traduzione fuori dai template: `t('common.save')`, `t('x.items', { n: 3 })`. */
 export const t = (...args) => i18n.global.t(...args);
 
+/**
+ * Etichetta tradotta di uno stato salvato in italiano nel DB ('In corso', 'Aperta', ...).
+ * Cerca `status.<valore_normalizzato>`; se manca mostra il valore com'e'.
+ */
+export function statusLabel(raw) {
+  if (raw === null || raw === undefined || raw === '') return '';
+  const key = 'status.' + String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  return i18n.global.te(key) ? i18n.global.t(key) : String(raw);
+}
+
 export function currentLocale() {
   return i18n.global.locale.value;
 }

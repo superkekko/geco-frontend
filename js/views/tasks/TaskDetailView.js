@@ -10,12 +10,12 @@ import ConfirmDialog from '../../components/ConfirmDialog.js';
 import TaskFormModal from './TaskFormModal.js';
 
 const TABS = [
-  { key: 'info', label: 'Informazioni' },
-  { key: 'children', label: 'Task figlie' },
-  { key: 'issues', label: 'Issue collegate' },
-  { key: 'notes', label: 'Note' },
-  { key: 'files', label: 'Allegati' },
-  { key: 'watchers', label: 'Osservatori' },
+  { key: 'info', labelKey: 'common.info' },
+  { key: 'children', labelKey: 'tasks.children' },
+  { key: 'issues', labelKey: 'tasks.linkedIssues' },
+  { key: 'notes', labelKey: 'common.notes' },
+  { key: 'files', labelKey: 'common.files' },
+  { key: 'watchers', labelKey: 'tasks.watchers' },
 ];
 
 export default {
@@ -116,16 +116,16 @@ export default {
     };
   },
   template: /* html */ `
-    <div v-if="loading" class="text-sm text-inksoft">Caricamento…</div>
+    <div v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</div>
 
     <div v-else-if="task">
       <div class="flex items-start justify-between mb-6">
         <div>
-          <router-link to="/tasks" class="text-sm text-inksoft hover:text-brand">← Task</router-link>
+          <router-link to="/tasks" class="text-sm text-inksoft hover:text-brand">{{ $t('tasks.back') }}</router-link>
           <div class="flex items-center gap-3 mt-1">
             <h1 class="font-display font-semibold text-xl text-ink">{{ task.nome }}</h1>
             <StatusBadge :status="task.stato" />
-            <span v-if="task.milestone" class="code-chip">Milestone</span>
+            <span v-if="task.milestone" class="code-chip">{{ $t('tasks.milestone') }}</span>
           </div>
           <p class="text-sm text-inksoft mt-0.5">
             <span class="code-chip">{{ task.codice }}</span>
@@ -139,10 +139,10 @@ export default {
             :value="task.stato"
             @change="onChangeStatus($event.target.value)"
           >
-            <option v-for="s in TASK_STATUSES" :key="s" :value="s">{{ s }}</option>
+            <option v-for="s in TASK_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
           </select>
-          <button class="btn btn-secondary" @click="showEdit = true">Modifica</button>
-          <button class="btn btn-danger" @click="showDelete = true">Elimina</button>
+          <button class="btn btn-secondary" @click="showEdit = true">{{ $t('common.edit') }}</button>
+          <button class="btn btn-danger" @click="showDelete = true">{{ $t('common.delete') }}</button>
         </div>
       </div>
 
@@ -152,27 +152,27 @@ export default {
           class="pb-2.5 text-sm font-medium border-b-2 -mb-px transition-colors"
           :class="activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-inksoft hover:text-ink'"
           @click="activeTab = tab.key"
-        >{{ tab.label }}</button>
+        >{{ $t(tab.labelKey) }}</button>
       </div>
 
       <!-- Tab: Informazioni -->
       <div v-if="activeTab === 'info'" class="card p-5 max-w-xl">
         <dl class="grid grid-cols-2 gap-y-3 text-sm">
-          <dt class="text-inksoft">Assegnatario</dt><dd>{{ task.assegnatario_nome || task.assegnatario || '—' }}</dd>
-          <dt class="text-inksoft">Data inizio</dt><dd>{{ task.data_inizio || '—' }}</dd>
-          <dt class="text-inksoft">Data fine</dt><dd>{{ task.data_fine || '—' }}</dd>
-          <dt class="text-inksoft">Data completamento</dt><dd>{{ task.data_completamento || '—' }}</dd>
-          <dt class="text-inksoft">Avanzamento</dt><dd>{{ task.avanzamento || 0 }}%</dd>
+          <dt class="text-inksoft">{{ $t('common.assignee') }}</dt><dd>{{ task.assegnatario_nome || task.assegnatario || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('tasks.startDate') }}</dt><dd>{{ task.data_inizio || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('tasks.endDate') }}</dt><dd>{{ task.data_fine || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('tasks.completedOn') }}</dt><dd>{{ task.data_completamento || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('common.progress') }}</dt><dd>{{ task.avanzamento || 0 }}%</dd>
         </dl>
         <div v-if="task.dettagli" class="mt-4 pt-4 border-t border-border">
-          <p class="text-xs text-inksoft mb-1">Dettagli</p>
+          <p class="text-xs text-inksoft mb-1">{{ $t('common.details') }}</p>
           <p class="text-sm whitespace-pre-wrap">{{ task.dettagli }}</p>
         </div>
       </div>
 
       <!-- Tab: Task figlie -->
       <div v-else-if="activeTab === 'children'">
-        <p v-if="!task.subtasks?.length" class="text-sm text-inksoft">Nessun task figlio collegato.</p>
+        <p v-if="!task.subtasks?.length" class="text-sm text-inksoft">{{ $t('tasks.noChildren') }}</p>
         <ul class="space-y-2">
           <router-link
             v-for="s in task.subtasks" :key="s.id" :to="'/tasks/' + s.id"
@@ -189,7 +189,7 @@ export default {
 
       <!-- Tab: Issue collegate -->
       <div v-else-if="activeTab === 'issues'">
-        <p v-if="!task.issues?.length" class="text-sm text-inksoft">Nessuna issue collegata.</p>
+        <p v-if="!task.issues?.length" class="text-sm text-inksoft">{{ $t('projects.noIssues') }}</p>
         <ul class="space-y-2">
           <router-link
             v-for="i in task.issues" :key="i.id" :to="'/issues/' + i.id"
@@ -229,9 +229,9 @@ export default {
 
       <ConfirmDialog
         :open="showDelete"
-        title="Eliminare il task?"
-        message="L'operazione non è reversibile."
-        confirm-label="Elimina"
+        :title="$t('tasks.deleteTitle')"
+        :message="$t('common.irreversible')"
+        :confirm-label="$t('common.delete')"
         danger
         :loading="deleting"
         @confirm="onDelete"

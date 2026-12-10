@@ -19,22 +19,23 @@ import ProjectFormModal from './ProjectFormModal.js';
 import ForecastEntryModal from './ForecastEntryModal.js';
 import { ApiError } from '../../api/http.js';
 import { formatMoney } from '../../utils/format.js';
-import { localeTag } from '../../i18n/index.js';
+import { localeTag, statusLabel } from '../../i18n/index.js';
+import { t } from '../../i18n/index.js';
 
 const TABS = [
-  { key: 'info', label: 'Informazioni' },
-  { key: 'economics', label: 'Economics' },
-  { key: 'tasks', label: 'Task' },
-  { key: 'issues', label: 'Issue' },
-  { key: 'invoices', label: 'Fatture' },
-  { key: 'files', label: 'Allegati' },
+  { key: 'info', labelKey: 'common.info' },
+  { key: 'economics', labelKey: 'projects.economics' },
+  { key: 'tasks', labelKey: 'tasks.title' },
+  { key: 'issues', labelKey: 'projects.issues' },
+  { key: 'invoices', labelKey: 'clients.invoices' },
+  { key: 'files', labelKey: 'common.files' },
 ];
 
 const FORECAST_COLUMNS = [
-  { key: 'tipologia', label: 'Tipo' },
-  { key: 'importo', label: 'Importo', class: 'text-right tabular-nums' },
-  { key: 'voce', label: 'Descrizione' },
-  { key: 'data', label: 'Data', mono: true },
+  { key: 'tipologia', labelKey: 'common.type' },
+  { key: 'importo', labelKey: 'common.amount', class: 'text-right tabular-nums' },
+  { key: 'voce', labelKey: 'common.description' },
+  { key: 'data', labelKey: 'common.date', mono: true },
   { key: 'azioni', label: '', class: 'text-right' },
 ];
 
@@ -189,7 +190,7 @@ export default {
         await projectsApi.remove(props.id);
         router.push({ name: 'projects-list' });
       } catch (e) {
-        deleteError.value = e instanceof ApiError ? e.message : 'Errore imprevisto, riprova.';
+        deleteError.value = e instanceof ApiError ? e.message : t('common.unexpectedError');
       } finally {
         deleting.value = false;
       }
@@ -208,23 +209,26 @@ export default {
     const taskStatusSeries = computed(() => {
       if (!projectTasks.value) return [];
       const counts = TASK_STATUSES.map((s) => projectTasks.value.filter((t) => t.stato === s).length);
-      return [{ name: 'Task', data: counts }];
+      return [{ name: t('tasks.title'), data: counts }];
     });
 
     const issueStatusSeries = computed(() => {
       if (!projectIssues.value) return [];
       const counts = ISSUE_STATUSES.map((s) => projectIssues.value.filter((i) => i.stato === s).length);
-      return [{ name: 'Issue', data: counts }];
+      return [{ name: t('projects.issues'), data: counts }];
     });
+
+    const taskStatusLabels = computed(() => TASK_STATUSES.map(statusLabel));
+    const issueStatusLabels = computed(() => ISSUE_STATUSES.map(statusLabel));
 
     const andamentoLabels = computed(() => (economics.value?.andamento || []).map((r) => formatMese(r.mese)));
     const andamentoSeries = computed(() => {
       const rows = economics.value?.andamento || [];
       if (!rows.length) return [];
       return [
-        { name: 'Ricavi cumulati', data: rows.map((r) => r.ricavi) },
-        { name: 'Costi cumulati', data: rows.map((r) => r.costi) },
-        { name: 'Margine cumulato', data: rows.map((r) => r.margine) },
+        { name: t('projects.cumRevenue'), data: rows.map((r) => r.ricavi) },
+        { name: t('projects.cumCost'), data: rows.map((r) => r.costi) },
+        { name: t('projects.cumMargin'), data: rows.map((r) => r.margine) },
       ];
     });
     // Indice dell'ultimo punto "reale" (non previsionale): da lì in poi
@@ -241,7 +245,7 @@ export default {
     const andamentoReferenceLines = computed(() => {
       if (!economics.value || !andamentoSeries.value.length) return [];
       return [{
-        name: 'Margine budget',
+        name: t('projects.budgetMargin'),
         value: economics.value.bc_ricavo - economics.value.bc_costo,
         color: '#E8A33D',
       }];
@@ -249,7 +253,7 @@ export default {
 
     return {
       TABS, project, economics, projectTasks, projectIssues, projectInvoices, loading, loadingEconomics, loadingTasksIssues, loadingInvoices, activeTab,
-      TASK_STATUSES, ISSUE_STATUSES, taskStatusSeries, issueStatusSeries, andamentoLabels, andamentoSeries, andamentoSplitIndex, andamentoReferenceLines,
+      TASK_STATUSES, ISSUE_STATUSES, taskStatusLabels, issueStatusLabels, taskStatusSeries, issueStatusSeries, andamentoLabels, andamentoSeries, andamentoSplitIndex, andamentoReferenceLines,
       showEdit, showDelete, deleting, deleteError,
       onEdited, onDelete, formatCurrency,
       forecastEntries, loadingForecast, showForecastModal, canEditForecast, onForecastSaved, deleteForecast,
@@ -257,12 +261,12 @@ export default {
     };
   },
   template: /* html */ `
-    <div v-if="loading" class="text-sm text-inksoft">Caricamento…</div>
+    <div v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</div>
 
     <div v-else-if="project">
       <div class="flex items-start justify-between mb-6">
         <div>
-          <router-link to="/projects" class="text-sm text-inksoft hover:text-brand">← Progetti</router-link>
+          <router-link to="/projects" class="text-sm text-inksoft hover:text-brand">{{ $t('projects.back') }}</router-link>
           <div class="flex items-center gap-3 mt-1">
             <span class="color-rail pl-2" :style="{ borderColor: project.colore || '#E2E6EA' }">
               <h1 class="font-display font-semibold text-xl text-ink inline">{{ project.nome }}</h1>
@@ -273,8 +277,8 @@ export default {
         </div>
 
         <div class="flex items-center gap-2">
-          <button class="btn btn-secondary" @click="showEdit = true">Modifica</button>
-          <button class="btn btn-danger" @click="showDelete = true">Elimina</button>
+          <button class="btn btn-secondary" @click="showEdit = true">{{ $t('common.edit') }}</button>
+          <button class="btn btn-danger" @click="showDelete = true">{{ $t('common.delete') }}</button>
         </div>
       </div>
 
@@ -284,34 +288,34 @@ export default {
           class="pb-2.5 text-sm font-medium border-b-2 -mb-px transition-colors"
           :class="activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-inksoft hover:text-ink'"
           @click="activeTab = tab.key"
-        >{{ tab.label }}</button>
+        >{{ $t(tab.labelKey) }}</button>
       </div>
 
       <!-- Tab: Informazioni -->
       <div v-if="activeTab === 'info'" class="card p-5 max-w-xl">
         <dl class="grid grid-cols-2 gap-y-3 text-sm">
-          <dt class="text-inksoft">Tipologia</dt><dd>{{ project.tipologia || '—' }}</dd>
-          <dt class="text-inksoft">Manager</dt><dd>{{ project.manager_nome || project.manager || '—' }}</dd>
-          <dt class="text-inksoft">Supervisor</dt><dd>{{ project.supervisor_nome || project.supervisor || '—' }}</dd>
-          <dt class="text-inksoft">PMO</dt><dd>{{ project.pmo_nome || project.pmo || '—' }}</dd>
-          <dt class="text-inksoft">Venditore</dt><dd>{{ project.venditore_nome || project.venditore || '—' }}</dd>
-          <dt class="text-inksoft">Team leader tecnico</dt><dd>{{ project.tecnico_nome || project.tecnico || '—' }}</dd>
-          <dt class="text-inksoft">Data apertura</dt><dd>{{ project.data_apertura || '—' }}</dd>
-          <dt class="text-inksoft">Data chiusura</dt><dd>{{ project.data_chiusura || '—' }}</dd>
-          <dt class="text-inksoft">Avanzamento</dt><dd>{{ project.avanzamento || 0 }}%</dd>
+          <dt class="text-inksoft">{{ $t('projects.kind') }}</dt><dd>{{ project.tipologia || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('projects.managerShort') }}</dt><dd>{{ project.manager_nome || project.manager || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('clients.supervisorShort') }}</dt><dd>{{ project.supervisor_nome || project.supervisor || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('projects.pmo') }}</dt><dd>{{ project.pmo_nome || project.pmo || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('projects.sellerShort') }}</dt><dd>{{ project.venditore_nome || project.venditore || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('projects.techLead') }}</dt><dd>{{ project.tecnico_nome || project.tecnico || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('projects.openDate') }}</dt><dd>{{ project.data_apertura || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('projects.closeDate') }}</dt><dd>{{ project.data_chiusura || '—' }}</dd>
+          <dt class="text-inksoft">{{ $t('common.progress') }}</dt><dd>{{ project.avanzamento || 0 }}%</dd>
         </dl>
         <div v-if="project.dettagli" class="mt-4 pt-4 border-t border-border">
-          <p class="text-xs text-inksoft mb-1">Dettagli</p>
+          <p class="text-xs text-inksoft mb-1">{{ $t('common.details') }}</p>
           <p class="text-sm whitespace-pre-wrap">{{ project.dettagli }}</p>
         </div>
       </div>
 
       <!-- Tab: Economics -->
       <div v-else-if="activeTab === 'economics'">
-        <p v-if="loadingEconomics" class="text-sm text-inksoft">Caricamento…</p>
+        <p v-if="loadingEconomics" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
         <template v-else-if="economics">
           <div class="card p-5 mb-4">
-            <p class="text-xs text-brand font-semibold mb-3 uppercase tracking-wide">Andamento economico cumulato</p>
+            <p class="text-xs text-brand font-semibold mb-3 uppercase tracking-wide">{{ $t('projects.cumulative') }}</p>
             <LineChart
               :labels="andamentoLabels" :series="andamentoSeries" :reference-lines="andamentoReferenceLines"
               :dashed-from="andamentoSplitIndex" :value-formatter="formatCurrency" :height="320"
@@ -319,38 +323,37 @@ export default {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-            <KpiCard label="Ricavi previsionali" :value="formatCurrency(economics.forecast_ricavo)" />
-            <KpiCard label="Costi previsionali" :value="formatCurrency(economics.forecast_costo)" />
-            <KpiCard label="Margine con previsionale" :value="formatCurrency(economics.margine_previsionale)" />
+            <KpiCard :label="$t('projects.forecastRevenue')" :value="formatCurrency(economics.forecast_ricavo)" />
+            <KpiCard :label="$t('projects.forecastCost')" :value="formatCurrency(economics.forecast_costo)" />
+            <KpiCard :label="$t('projects.marginForecast')" :value="formatCurrency(economics.margine_previsionale)" />
           </div>
 
           <div class="card p-5">
             <div class="flex flex-wrap items-start justify-between gap-3 mb-1">
               <div>
-                <h2 class="text-sm font-medium text-ink">Voci previsionali <span class="text-inksoft font-normal">({{ forecastEntries.length }})</span></h2>
+                <h2 class="text-sm font-medium text-ink">{{ $t('projects.forecastEntries') }} <span class="text-inksoft font-normal">({{ forecastEntries.length }})</span></h2>
                 <p class="text-xs text-inksoft mt-1 max-w-md">
-                  Costi e ricavi futuri inseriti a mano — le voci di un mese vengono ripulite in automatico una volta
-                  che quel mese è passato, il giorno esatto è impostato per company in Impostazioni &gt; Fatturazione.
+                  {{ $t('projects.forecastHelp') }}
                 </p>
               </div>
-              <button v-if="canEditForecast" class="btn btn-primary shrink-0" @click="showForecastModal = true">+ Aggiungi voce</button>
+              <button v-if="canEditForecast" class="btn btn-primary shrink-0" @click="showForecastModal = true">{{ $t('projects.addEntry') }}</button>
             </div>
 
             <div class="flex flex-wrap gap-2 justify-end mt-3 mb-3">
-              <SearchInput v-model="forecastSearch" placeholder="Cerca per descrizione o data…" />
+              <SearchInput v-model="forecastSearch" :placeholder="$t('projects.searchForecast')" />
               <select v-model="forecastSort" class="field-input">
-                <option value="data_asc">Data (crescente)</option>
-                <option value="data_desc">Data (decrescente)</option>
-                <option value="importo_desc">Importo (dal più alto)</option>
-                <option value="importo_asc">Importo (dal più basso)</option>
+                <option value="data_asc">{{ $t('projects.sortDateAsc') }}</option>
+                <option value="data_desc">{{ $t('projects.sortDateDesc') }}</option>
+                <option value="importo_desc">{{ $t('projects.sortAmountDesc') }}</option>
+                <option value="importo_asc">{{ $t('projects.sortAmountAsc') }}</option>
               </select>
             </div>
 
-            <p v-if="loadingForecast" class="text-xs text-inksoft">Caricamento…</p>
-            <DataTable v-else :columns="FORECAST_COLUMNS" :rows="filteredForecast" :clickable-rows="false" empty-message="Nessuna voce previsionale inserita.">
+            <p v-if="loadingForecast" class="text-xs text-inksoft">{{ $t('common.loading') }}</p>
+            <DataTable v-else :columns="FORECAST_COLUMNS" :rows="filteredForecast" :clickable-rows="false" :empty-message="$t('projects.noForecast')">
               <template #cell-tipologia="{ row }">
                 <span :class="row.tipologia === 'ricavi' ? 'text-success' : 'text-danger'">
-                  {{ row.tipologia === 'ricavi' ? 'Ricavo' : 'Costo' }}
+                  {{ row.tipologia === 'ricavi' ? $t('projects.revenue') : $t('projects.cost') }}
                 </span>
               </template>
               <template #cell-importo="{ row }">
@@ -359,10 +362,10 @@ export default {
                 </span>
               </template>
               <template #cell-voce="{ row }">
-                {{ row.voce || (row.tipologia === 'ricavi' ? 'Ricavo previsto' : 'Costo previsto') }}
+                {{ row.voce || (row.tipologia === 'ricavi' ? $t('projects.plannedRevenue') : $t('projects.plannedCost')) }}
               </template>
               <template #cell-azioni="{ row }">
-                <button v-if="canEditForecast" class="text-xs text-danger hover:underline" @click="deleteForecast(row.id)">Rimuovi</button>
+                <button v-if="canEditForecast" class="text-xs text-danger hover:underline" @click="deleteForecast(row.id)">{{ $t('projects.remove') }}</button>
               </template>
             </DataTable>
           </div>
@@ -371,13 +374,13 @@ export default {
 
       <!-- Tab: Task -->
       <div v-else-if="activeTab === 'tasks'">
-        <p v-if="loadingTasksIssues || !projectTasks" class="text-sm text-inksoft">Caricamento…</p>
+        <p v-if="loadingTasksIssues || !projectTasks" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
         <template v-else>
           <div v-if="projectTasks.length" class="card p-5 mb-4">
-            <p class="text-xs text-brand font-semibold mb-3 uppercase tracking-wide">Task per stato</p>
-            <BarChart :labels="TASK_STATUSES" :series="taskStatusSeries" />
+            <p class="text-xs text-brand font-semibold mb-3 uppercase tracking-wide">{{ $t('projects.tasksByStatus') }}</p>
+            <BarChart :labels="taskStatusLabels" :series="taskStatusSeries" />
           </div>
-          <p v-if="!projectTasks.length" class="text-sm text-inksoft">Nessun task collegato.</p>
+          <p v-if="!projectTasks.length" class="text-sm text-inksoft">{{ $t('projects.noTasks') }}</p>
           <ul class="space-y-2">
             <router-link
               v-for="t in projectTasks" :key="t.id" :to="'/tasks/' + t.id"
@@ -395,13 +398,13 @@ export default {
 
       <!-- Tab: Issue -->
       <div v-else-if="activeTab === 'issues'">
-        <p v-if="loadingTasksIssues || !projectIssues" class="text-sm text-inksoft">Caricamento…</p>
+        <p v-if="loadingTasksIssues || !projectIssues" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
         <template v-else>
           <div v-if="projectIssues.length" class="card p-5 mb-4">
-            <p class="text-xs text-brand font-semibold mb-3 uppercase tracking-wide">Issue per stato</p>
-            <BarChart :labels="ISSUE_STATUSES" :series="issueStatusSeries" />
+            <p class="text-xs text-brand font-semibold mb-3 uppercase tracking-wide">{{ $t('projects.issuesByStatus') }}</p>
+            <BarChart :labels="issueStatusLabels" :series="issueStatusSeries" />
           </div>
-          <p v-if="!projectIssues.length" class="text-sm text-inksoft">Nessuna issue collegata.</p>
+          <p v-if="!projectIssues.length" class="text-sm text-inksoft">{{ $t('projects.noIssues') }}</p>
           <ul class="space-y-2">
             <router-link
               v-for="i in projectIssues" :key="i.id" :to="'/issues/' + i.id"
@@ -419,9 +422,9 @@ export default {
 
       <!-- Tab: Fatture -->
       <div v-else-if="activeTab === 'invoices'">
-        <p v-if="loadingInvoices || !projectInvoices" class="text-sm text-inksoft">Caricamento…</p>
+        <p v-if="loadingInvoices || !projectInvoices" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
         <template v-else>
-          <p v-if="!projectInvoices.length" class="text-sm text-inksoft">Nessuna fattura collegata.</p>
+          <p v-if="!projectInvoices.length" class="text-sm text-inksoft">{{ $t('clients.noInvoices') }}</p>
           <ul class="space-y-2">
             <router-link
               v-for="inv in projectInvoices" :key="inv.id" :to="'/invoices/' + inv.id"
@@ -451,9 +454,9 @@ export default {
 
       <ConfirmDialog
         :open="showDelete"
-        title="Eliminare il progetto?"
-        :message="deleteError || 'L\\'operazione non è reversibile.'"
-        confirm-label="Elimina"
+        :title="$t('projects.deleteTitle')"
+        :message="deleteError || $t('common.irreversible')"
+        :confirm-label="$t('common.delete')"
         danger
         :loading="deleting"
         @confirm="onDelete"

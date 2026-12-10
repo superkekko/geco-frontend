@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import { statusLabel } from '../i18n/index.js';
 
 // Mappatura di default in base a parole ricorrenti negli stati dei vari moduli
 // (client.status, quotation.stato, employee.status, project.stato, invoice.status, ...).
@@ -33,12 +34,14 @@ export default {
 
     const classes = computed(() => TONE_CLASSES[tone.value] || TONE_CLASSES.neutral);
 
-    return { classes };
+    const label = computed(() => statusLabel(props.status));
+
+    return { classes, label };
   },
   template: /* html */ `
     <span
       class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap"
       :class="classes"
-    >{{ status }}</span>
+    >{{ label }}</span>
   `,
 };

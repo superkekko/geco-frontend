@@ -89,7 +89,7 @@ export default {
   },
   template: /* html */ `
     <div class="overflow-x-auto">
-      <div v-if="isEmpty" class="text-sm text-inksoft py-8 text-center">Nessun dato disponibile</div>
+      <div v-if="isEmpty" class="text-sm text-inksoft py-8 text-center">{{ $t('charts.noData') }}</div>
       <template v-else>
         <svg :viewBox="'0 0 ' + width + ' ' + height" :width="width" :height="height" class="block">
           <line x1="0" :y1="height - 32" :x2="width" :y2="height - 32" stroke="#E2E6EA" stroke-width="1" />
@@ -99,7 +99,7 @@ export default {
               :class="clickable ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''"
               @click="clickable && $emit('bar-click', b.idx)"
             >
-              <title>{{ b.name }} — {{ b.label }}: {{ valueFormatter(b.v) }}{{ clickable ? ' (clic per aprire il progetto)' : '' }}</title>
+              <title>{{ b.name }} — {{ b.label }}: {{ valueFormatter(b.v) }}{{ clickable ? ' (' + $t('charts.clickToOpen') + ')' : '' }}</title>
             </rect>
           </g>
           <g v-for="(lp, idx) in labelPositions" :key="'l'+idx">

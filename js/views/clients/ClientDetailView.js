@@ -10,12 +10,12 @@ import ClientPersonModal from './ClientPersonModal.js';
 import { formatCurrency } from '../../utils/format.js';
 
 const TABS = [
-  { key: 'info', label: 'Informazioni' },
-  { key: 'persons', label: 'Contatti' },
-  { key: 'notes', label: 'Note' },
-  { key: 'files', label: 'Allegati' },
-  { key: 'projects', label: 'Progetti' },
-  { key: 'invoices', label: 'Fatture' },
+  { key: 'info', labelKey: 'common.info' },
+  { key: 'persons', labelKey: 'clients.persons' },
+  { key: 'notes', labelKey: 'common.notes' },
+  { key: 'files', labelKey: 'common.files' },
+  { key: 'projects', labelKey: 'projects.title' },
+  { key: 'invoices', labelKey: 'clients.invoices' },
 ];
 
 export default {
@@ -115,14 +115,14 @@ export default {
     };
   },
   template: /* html */ `
-    <div v-if="loading" class="text-sm text-inksoft">Caricamento…</div>
+    <div v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</div>
 
     <div v-else-if="client">
       <!-- Header -->
       <div class="flex items-start justify-between mb-6">
         <div>
           <div class="flex items-center gap-2 mb-1">
-            <router-link to="/clients" class="text-sm text-inksoft hover:text-brand">← Clienti</router-link>
+            <router-link to="/clients" class="text-sm text-inksoft hover:text-brand">{{ $t('clients.back') }}</router-link>
           </div>
           <div class="flex items-center gap-3">
             <h1 class="font-display font-semibold text-xl text-ink">{{ client.intestazione }}</h1>
@@ -137,16 +137,16 @@ export default {
             :value="client.status"
             @change="onChangeStatus($event.target.value)"
           >
-            <option value="attivo">Attivo</option>
-            <option value="sospeso">Sospeso</option>
+            <option value="attivo">{{ $status('attivo') }}</option>
+            <option value="sospeso">{{ $status('sospeso') }}</option>
           </select>
-          <button class="btn btn-secondary" @click="showEdit = true">Modifica</button>
+          <button class="btn btn-secondary" @click="showEdit = true">{{ $t('common.edit') }}</button>
           <button
             class="btn btn-danger"
             :disabled="!canDelete"
-            :title="canDelete ? '' : 'Ha progetti, fatture o preventivi collegati'"
+            :title="canDelete ? '' : $t('clients.deleteBlocked')"
             @click="showDelete = true"
-          >Elimina</button>
+          >{{ $t('common.delete') }}</button>
         </div>
       </div>
 
@@ -157,56 +157,56 @@ export default {
           class="pb-2.5 text-sm font-medium border-b-2 -mb-px transition-colors"
           :class="activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-inksoft hover:text-ink'"
           @click="activeTab = tab.key"
-        >{{ tab.label }}</button>
+        >{{ $t(tab.labelKey) }}</button>
       </div>
 
       <!-- Tab: Informazioni -->
       <div v-if="activeTab === 'info'" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="card p-5">
-          <p class="text-xs text-brand font-semibold mb-2 uppercase tracking-wide">Anagrafica</p>
+          <p class="text-xs text-brand font-semibold mb-2 uppercase tracking-wide">{{ $t('clients.registry') }}</p>
           <dl class="grid grid-cols-[auto_1fr] gap-y-3 gap-x-3 text-sm">
-            <dt class="text-inksoft">Codice fiscale</dt><dd>{{ client.cf || '—' }}</dd>
-            <dt class="text-inksoft">Sede</dt><dd>{{ client.sede || '—' }}</dd>
-            <dt class="text-inksoft">Telefono</dt><dd>{{ client.telefono || '—' }}</dd>
-            <dt class="text-inksoft">Email</dt><dd class="break-all">{{ client.mail || '—' }}</dd>
-            <dt class="text-inksoft">PEC</dt><dd class="break-all">{{ client.pec || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('clients.taxCode') }}</dt><dd>{{ client.cf || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('clients.seat') }}</dt><dd>{{ client.sede || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('common.phone') }}</dt><dd>{{ client.telefono || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('common.email') }}</dt><dd class="break-all">{{ client.mail || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('clients.pec') }}</dt><dd class="break-all">{{ client.pec || '—' }}</dd>
           </dl>
         </div>
 
         <div class="card p-5">
-          <p class="text-xs text-brand font-semibold mb-2 uppercase tracking-wide">Gestione</p>
+          <p class="text-xs text-brand font-semibold mb-2 uppercase tracking-wide">{{ $t('clients.management') }}</p>
           <dl class="grid grid-cols-[auto_1fr] gap-y-3 gap-x-3 text-sm">
-            <dt class="text-inksoft">Assegnatario</dt><dd>{{ client.assegnatario_nome || client.assegnatario || '—' }}</dd>
-            <dt class="text-inksoft">Supervisor</dt><dd>{{ client.supervisor_nome || client.supervisor || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('common.assignee') }}</dt><dd>{{ client.assegnatario_nome || client.assegnatario || '—' }}</dd>
+            <dt class="text-inksoft">{{ $t('clients.supervisorShort') }}</dt><dd>{{ client.supervisor_nome || client.supervisor || '—' }}</dd>
           </dl>
           <div v-if="client.dettagli" class="mt-4 pt-4 border-t border-border">
-            <p class="text-xs text-inksoft mb-1">Note anagrafiche</p>
+            <p class="text-xs text-inksoft mb-1">{{ $t('clients.registryNotes') }}</p>
             <p class="text-sm whitespace-pre-wrap">{{ client.dettagli }}</p>
           </div>
         </div>
 
         <div class="card p-5 bg-brand-dark text-white">
-          <p class="text-xs text-brand-light font-semibold mb-3 uppercase tracking-wide">Riepilogo</p>
+          <p class="text-xs text-brand-light font-semibold mb-3 uppercase tracking-wide">{{ $t('clients.summary') }}</p>
           <div class="grid grid-cols-3 gap-3">
             <button class="text-left rounded-lg bg-white/10 hover:bg-white/15 transition-colors p-3" @click="activeTab = 'projects'">
               <div class="text-2xl font-display font-semibold text-accent">{{ client.projects.length }}</div>
-              <div class="text-xs text-brand-light mt-0.5">Progetti</div>
+              <div class="text-xs text-brand-light mt-0.5">{{ $t('projects.title') }}</div>
             </button>
             <button class="text-left rounded-lg bg-white/10 hover:bg-white/15 transition-colors p-3" @click="activeTab = 'invoices'">
               <div class="text-2xl font-display font-semibold text-accent">{{ client.invoices.length }}</div>
-              <div class="text-xs text-brand-light mt-0.5">Fatture</div>
+              <div class="text-xs text-brand-light mt-0.5">{{ $t('clients.invoices') }}</div>
             </button>
             <button class="text-left rounded-lg bg-white/10 hover:bg-white/15 transition-colors p-3" @click="activeTab = 'persons'">
               <div class="text-2xl font-display font-semibold text-accent">{{ client.persons.length }}</div>
-              <div class="text-xs text-brand-light mt-0.5">Contatti</div>
+              <div class="text-xs text-brand-light mt-0.5">{{ $t('clients.persons') }}</div>
             </button>
             <button class="text-left rounded-lg bg-white/10 hover:bg-white/15 transition-colors p-3" @click="activeTab = 'notes'">
               <div class="text-2xl font-display font-semibold text-accent">{{ client.notes.length }}</div>
-              <div class="text-xs text-brand-light mt-0.5">Note</div>
+              <div class="text-xs text-brand-light mt-0.5">{{ $t('common.notes') }}</div>
             </button>
             <button class="text-left rounded-lg bg-white/10 hover:bg-white/15 transition-colors p-3" @click="activeTab = 'files'">
               <div class="text-2xl font-display font-semibold text-accent">{{ client.files.length }}</div>
-              <div class="text-xs text-brand-light mt-0.5">Allegati</div>
+              <div class="text-xs text-brand-light mt-0.5">{{ $t('common.files') }}</div>
             </button>
           </div>
         </div>
@@ -215,9 +215,9 @@ export default {
       <!-- Tab: Contatti -->
       <div v-else-if="activeTab === 'persons'">
         <div class="flex justify-end mb-3">
-          <button class="btn btn-primary btn-sm" @click="openNewPerson">+ Nuovo contatto</button>
+          <button class="btn btn-primary btn-sm" @click="openNewPerson">{{ $t('clients.newPerson') }}</button>
         </div>
-        <p v-if="!client.persons.length" class="text-sm text-inksoft">Nessun contatto registrato.</p>
+        <p v-if="!client.persons.length" class="text-sm text-inksoft">{{ $t('clients.noPersons') }}</p>
         <ul class="space-y-2">
           <li v-for="p in client.persons" :key="p.id" class="card p-3.5 flex items-center justify-between">
             <div>
@@ -225,8 +225,8 @@ export default {
               <p class="text-xs text-inksoft">{{ [p.telefono, p.mail].filter(Boolean).join(' · ') || '—' }}</p>
             </div>
             <div class="flex gap-3">
-              <button class="text-xs text-inksoft hover:text-brand" @click="openEditPerson(p)">Modifica</button>
-              <button class="text-xs text-inksoft hover:text-danger" @click="onDeletePerson(p.id)">Elimina</button>
+              <button class="text-xs text-inksoft hover:text-brand" @click="openEditPerson(p)">{{ $t('common.edit') }}</button>
+              <button class="text-xs text-inksoft hover:text-danger" @click="onDeletePerson(p.id)">{{ $t('common.delete') }}</button>
             </div>
           </li>
         </ul>
@@ -244,7 +244,7 @@ export default {
 
       <!-- Tab: Progetti -->
       <div v-else-if="activeTab === 'projects'">
-        <p v-if="!client.projects.length" class="text-sm text-inksoft">Nessun progetto collegato.</p>
+        <p v-if="!client.projects.length" class="text-sm text-inksoft">{{ $t('clients.noProjects') }}</p>
         <ul class="space-y-2">
           <li v-for="p in client.projects" :key="p.id" class="card p-3.5 flex items-center justify-between">
             <div>
@@ -258,7 +258,7 @@ export default {
 
       <!-- Tab: Fatture -->
       <div v-else-if="activeTab === 'invoices'">
-        <p v-if="!client.invoices.length" class="text-sm text-inksoft">Nessuna fattura collegata.</p>
+        <p v-if="!client.invoices.length" class="text-sm text-inksoft">{{ $t('clients.noInvoices') }}</p>
         <ul class="space-y-2">
           <router-link
             v-for="inv in client.invoices" :key="inv.id" :to="'/invoices/' + inv.id"
@@ -289,9 +289,9 @@ export default {
 
       <ConfirmDialog
         :open="showDelete"
-        title="Eliminare il cliente?"
-        message="L'operazione non è reversibile."
-        confirm-label="Elimina"
+        :title="$t('clients.deleteTitle')"
+        :message="$t('common.irreversible')"
+        :confirm-label="$t('common.delete')"
         danger
         :loading="deleting"
         @confirm="onDelete"

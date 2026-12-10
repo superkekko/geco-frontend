@@ -5,6 +5,7 @@ import { projectsApi } from '../../api/projects.js';
 import { usersApi } from '../../api/users.js';
 import { ApiError } from '../../api/http.js';
 import { ROLE_GROUPS, usersInRoles } from '../../utils/roles.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({
   nome: '', id_progetto: '', assegnatario: '', dettagli: '',
@@ -86,9 +87,9 @@ export default {
 
     async function save() {
       errors.value = [];
-      if (!form.nome.trim()) { errors.value = ['Il nome è obbligatorio']; return; }
-      if (!form.id_progetto) { errors.value = ['Il progetto è obbligatorio']; return; }
-      if (!form.assegnatario) { errors.value = ["L'assegnatario è obbligatorio"]; return; }
+      if (!form.nome.trim()) { errors.value = [t('tasks.errName')]; return; }
+      if (!form.id_progetto) { errors.value = [t('tasks.errProject')]; return; }
+      if (!form.assegnatario) { errors.value = [t('tasks.errAssignee')]; return; }
 
       saving.value = true;
       try {
@@ -98,7 +99,7 @@ export default {
           : await tasksApi.create(payload);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -109,25 +110,25 @@ export default {
     return { form, errors, saving, isEdit, projects, users, assigneeOptions, projectTasks, loadingOptions, save };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica task' : 'Nuovo task'" size="lg" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('tasks.editTitle') : $t('tasks.newTitle')" size="lg" @close="$emit('close')">
       <div class="space-y-3">
         <div>
-          <label class="field-label">Nome *</label>
+          <label class="field-label">{{ $t('projects.name') }} *</label>
           <input v-model="form.nome" type="text" class="field-input" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Progetto *</label>
+            <label class="field-label">{{ $t('projects.one') }} *</label>
             <select v-model="form.id_progetto" class="field-input" :disabled="loadingOptions || isEdit || !!projectId">
-              <option value="" disabled>{{ loadingOptions ? 'Caricamento…' : 'Seleziona un progetto' }}</option>
+              <option value="" disabled>{{ loadingOptions ? $t('common.loading') : $t('tasks.selectProject') }}</option>
               <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.codice }} — {{ p.nome }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Assegnatario *</label>
+            <label class="field-label">{{ $t('common.assignee') }} *</label>
             <select v-model="form.assegnatario" class="field-input" :disabled="loadingOptions">
-              <option value="">{{ loadingOptions ? 'Caricamento…' : 'Seleziona un utente' }}</option>
+              <option value="">{{ loadingOptions ? $t('common.loading') : $t('common.selectUser') }}</option>
               <option v-for="u in assigneeOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
@@ -135,40 +136,40 @@ export default {
 
         <div class="grid grid-cols-4 gap-3">
           <div>
-            <label class="field-label">Data inizio</label>
+            <label class="field-label">{{ $t('tasks.startDate') }}</label>
             <input v-model="form.data_inizio" type="date" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Data fine</label>
+            <label class="field-label">{{ $t('tasks.endDate') }}</label>
             <input v-model="form.data_fine" type="date" class="field-input" />
           </div>
           <div>
-            <label class="field-label">Avanzamento (%)</label>
+            <label class="field-label">{{ $t('common.progressPct') }}</label>
             <NumericInput v-model="form.avanzamento" :decimals="0" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Milestone</label>
+            <label class="field-label">{{ $t('tasks.milestone') }}</label>
             <select v-model.number="form.milestone" class="field-input">
-              <option :value="0">No</option>
-              <option :value="1">Sì</option>
+              <option :value="0">{{ $t('common.no') }}</option>
+              <option :value="1">{{ $t('common.yes') }}</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Task padre</label>
+            <label class="field-label">{{ $t('tasks.parent') }}</label>
             <select v-model="form.id_padre" class="field-input" :disabled="!form.id_progetto">
-              <option value="">Nessuno</option>
+              <option value="">{{ $t('common.none') }}</option>
               <option v-for="t in projectTasks" :key="t.id" :value="t.id" :disabled="isEdit && t.id === task?.id">
                 {{ t.codice }} — {{ t.nome }}
               </option>
             </select>
           </div>
           <div>
-            <label class="field-label">Predecessore</label>
+            <label class="field-label">{{ $t('tasks.predecessor') }}</label>
             <select v-model="form.depend" class="field-input" :disabled="!form.id_progetto">
-              <option value="">Nessuno</option>
+              <option value="">{{ $t('common.none') }}</option>
               <option v-for="t in projectTasks" :key="t.id" :value="t.id" :disabled="isEdit && t.id === task?.id">
                 {{ t.codice }} — {{ t.nome }}
               </option>
@@ -177,7 +178,7 @@ export default {
         </div>
 
         <div>
-          <label class="field-label">Dettagli</label>
+          <label class="field-label">{{ $t('common.details') }}</label>
           <textarea v-model="form.dettagli" rows="3" maxlength="500" class="field-input resize-none"></textarea>
         </div>
 
@@ -187,9 +188,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>

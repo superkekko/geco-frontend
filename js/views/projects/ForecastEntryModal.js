@@ -2,6 +2,7 @@ import { reactive, ref, watch } from 'vue';
 import Modal from '../../components/Modal.js';
 import { projectsApi } from '../../api/projects.js';
 import { ApiError } from '../../api/http.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({ tipologia: 'ricavo', importo: '', descrizione: '', data: '' });
 
@@ -30,11 +31,11 @@ export default {
     async function save() {
       errors.value = [];
       if (!form.importo || Number(form.importo) <= 0) {
-        errors.value = ["L'importo deve essere maggiore di zero"];
+        errors.value = [t('projects.errAmount')];
         return;
       }
       if (!form.data) {
-        errors.value = ['La data prevista è obbligatoria'];
+        errors.value = [t('projects.errForecastDate')];
         return;
       }
 
@@ -43,7 +44,7 @@ export default {
         const entries = await projectsApi.forecastCreate(props.projectId, form);
         emit('saved', entries);
       } catch (e) {
-        errors.value = e instanceof ApiError ? [e.message] : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? [e.message] : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -52,27 +53,27 @@ export default {
     return { form, errors, saving, tomorrow, save };
   },
   template: /* html */ `
-    <Modal :open="open" title="Nuova voce previsionale" size="sm" @close="$emit('close')">
+    <Modal :open="open" :title="$t('projects.forecastNew')" size="sm" @close="$emit('close')">
       <div class="space-y-3">
         <div>
-          <label class="field-label">Tipo *</label>
+          <label class="field-label">{{ $t('common.type') }} *</label>
           <select v-model="form.tipologia" class="field-input">
-            <option value="ricavo">Ricavo futuro</option>
-            <option value="costo">Costo futuro</option>
+            <option value="ricavo">{{ $t('projects.futureRevenue') }}</option>
+            <option value="costo">{{ $t('projects.futureCost') }}</option>
           </select>
         </div>
         <div>
-          <label class="field-label">Importo *</label>
-          <NumericInput v-model="form.importo" :decimals="2" placeholder="0,00" />
+          <label class="field-label">{{ $t('common.amount') }} *</label>
+          <NumericInput v-model="form.importo" :decimals="2" />
         </div>
         <div>
-          <label class="field-label">Descrizione</label>
-          <input v-model="form.descrizione" type="text" class="field-input" placeholder="Opzionale" />
+          <label class="field-label">{{ $t('common.description') }}</label>
+          <input v-model="form.descrizione" type="text" class="field-input" :placeholder="$t('common.optional')" />
         </div>
         <div>
-          <label class="field-label">Data prevista *</label>
+          <label class="field-label">{{ $t('projects.forecastDate') }} *</label>
           <input v-model="form.data" type="date" :min="tomorrow" class="field-input" />
-          <p class="text-xs text-inksoft mt-1">Solo data futura: è quello che distingue un previsionale da una voce reale.</p>
+          <p class="text-xs text-inksoft mt-1">{{ $t('projects.futureOnly') }}</p>
         </div>
 
         <ul v-if="errors.length" class="space-y-0.5">
@@ -81,9 +82,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : '+ Aggiungi' }}
+          {{ saving ? $t('common.saving') : '+ ' + $t('common.add') }}
         </button>
       </template>
     </Modal>

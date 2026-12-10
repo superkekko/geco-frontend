@@ -9,11 +9,11 @@ import ProjectFormModal from './ProjectFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
 
 const COLUMNS = [
-  { key: 'codice', label: 'Codice', mono: true },
-  { key: 'nome', label: 'Progetto' },
-  { key: 'cliente', label: 'Cliente' },
-  { key: 'avanzamento', label: 'Avanzamento', class: 'w-40' },
-  { key: 'stato', label: 'Stato' },
+  { key: 'codice', labelKey: 'common.code', mono: true },
+  { key: 'nome', labelKey: 'projects.one' },
+  { key: 'cliente', labelKey: 'common.client' },
+  { key: 'avanzamento', labelKey: 'common.progress', class: 'w-40' },
+  { key: 'stato', labelKey: 'common.status' },
 ];
 
 export default {
@@ -53,19 +53,19 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Progetti</h1>
-        <button class="btn btn-primary" @click="showCreate = true">+ Nuovo progetto</button>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('projects.title') }}</h1>
+        <button class="btn btn-primary" @click="showCreate = true">{{ $t('projects.new') }}</button>
       </div>
 
       <div class="flex flex-wrap gap-3 mb-4">
-        <SearchInput v-model="search" placeholder="Cerca per codice, nome o cliente…" />
+        <SearchInput v-model="search" :placeholder="$t('projects.searchPlaceholder')" />
         <select v-model="filters.stato" class="field-input max-w-[12rem]">
-          <option value="">Tutti gli stati</option>
-          <option v-for="s in PROJECT_STATUSES" :key="s" :value="s">{{ s }}</option>
+          <option value="">{{ $t('common.allStatuses') }}</option>
+          <option v-for="s in PROJECT_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
         </select>
         <label class="flex items-center gap-2 text-sm text-inksoft select-none">
           <input type="checkbox" v-model="hideClosed" class="rounded border-border" />
-          Nascondi chiusi
+          {{ $t('projects.hideClosed') }}
         </label>
       </div>
 
@@ -73,7 +73,7 @@ export default {
         :columns="COLUMNS"
         :rows="projects"
         :loading="loading"
-        empty-message="Nessun progetto trovato."
+        :empty-message="$t('projects.empty')"
         @row-click="openProject"
       >
         <template #cell-codice="{ row }">
