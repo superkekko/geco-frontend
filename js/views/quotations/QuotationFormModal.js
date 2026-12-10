@@ -5,6 +5,7 @@ import { clientsApi } from '../../api/clients.js';
 import { usersApi } from '../../api/users.js';
 import { ApiError } from '../../api/http.js';
 import { ROLE_GROUPS, usersInRoles } from '../../utils/roles.js';
+import { t } from '../../i18n/index.js';
 
 const EMPTY_FORM = () => ({
   nome: '', client_id: '', assegnatario: '', importo: '', affidabilita: '', data_chiusura: '', dettagli: '',
@@ -65,8 +66,8 @@ export default {
 
     async function save() {
       errors.value = [];
-      if (!form.nome.trim()) { errors.value = ['Il nome del preventivo è obbligatorio']; return; }
-      if (!form.client_id) { errors.value = ['Il cliente è obbligatorio']; return; }
+      if (!form.nome.trim()) { errors.value = [t('quotations.errName')]; return; }
+      if (!form.client_id) { errors.value = [t('projects.errClient')]; return; }
 
       saving.value = true;
       try {
@@ -76,7 +77,7 @@ export default {
           : await quotationsApi.create(payload);
         emit('saved', result);
       } catch (e) {
-        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
+        errors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : [t('common.unexpectedError')];
       } finally {
         saving.value = false;
       }
@@ -87,25 +88,25 @@ export default {
     return { form, errors, saving, isEdit, clients, users, assigneeOptions, loadingOptions, save };
   },
   template: /* html */ `
-    <Modal :open="open" :title="isEdit ? 'Modifica preventivo' : 'Nuovo preventivo'" size="md" @close="$emit('close')">
+    <Modal :open="open" :title="isEdit ? $t('quotations.editTitle') : $t('quotations.newTitle')" size="md" @close="$emit('close')">
       <div class="space-y-3">
         <div>
-          <label class="field-label">Nome *</label>
+          <label class="field-label">{{ $t('projects.name') }} *</label>
           <input v-model="form.nome" type="text" class="field-input" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">Cliente *</label>
+            <label class="field-label">{{ $t('common.client') }} *</label>
             <select v-model="form.client_id" class="field-input" :disabled="loadingOptions">
-              <option value="" disabled>{{ loadingOptions ? 'Caricamento…' : 'Seleziona un cliente' }}</option>
+              <option value="" disabled>{{ loadingOptions ? $t('common.loading') : $t('projects.selectClient') }}</option>
               <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.intestazione }}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Assegnatario</label>
+            <label class="field-label">{{ $t('common.assignee') }}</label>
             <select v-model="form.assegnatario" class="field-input" :disabled="loadingOptions">
-              <option value="">Nessuno</option>
+              <option value="">{{ $t('common.none') }}</option>
               <option v-for="u in assigneeOptions" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
             </select>
           </div>
@@ -113,21 +114,21 @@ export default {
 
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="field-label">Importo</label>
+            <label class="field-label">{{ $t('common.amount') }}</label>
             <NumericInput v-model="form.importo" :decimals="2" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Affidabilità (%)</label>
+            <label class="field-label">{{ $t('quotations.reliabilityPct') }}</label>
             <NumericInput v-model="form.affidabilita" :decimals="0" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">Data chiusura prevista</label>
+            <label class="field-label">{{ $t('quotations.expectedClose') }}</label>
             <input v-model="form.data_chiusura" type="date" class="field-input" />
           </div>
         </div>
 
         <div>
-          <label class="field-label">Dettagli</label>
+          <label class="field-label">{{ $t('common.details') }}</label>
           <textarea v-model="form.dettagli" rows="3" maxlength="500" class="field-input resize-none"></textarea>
         </div>
 
@@ -137,9 +138,9 @@ export default {
       </div>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="saving">{{ $t('common.cancel') }}</button>
         <button class="btn btn-primary" @click="save" :disabled="saving">
-          {{ saving ? 'Salvataggio…' : 'Salva' }}
+          {{ saving ? $t('common.saving') : $t('common.save') }}
         </button>
       </template>
     </Modal>

@@ -11,12 +11,12 @@ import IssueFormModal from './IssueFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
 
 const COLUMNS = [
-  { key: 'codice', label: 'Codice', mono: true },
-  { key: 'nome', label: 'Issue' },
-  { key: 'prj_nome', label: 'Progetto' },
-  { key: 'task_nome', label: 'Task collegato' },
-  { key: 'assegnatario', label: 'Assegnatario' },
-  { key: 'stato', label: 'Stato' },
+  { key: 'codice', labelKey: 'common.code', mono: true },
+  { key: 'nome', labelKey: 'issues.one' },
+  { key: 'prj_nome', labelKey: 'projects.one' },
+  { key: 'task_nome', labelKey: 'issues.linkedTask' },
+  { key: 'assegnatario', labelKey: 'common.assignee' },
+  { key: 'stato', labelKey: 'common.status' },
 ];
 
 export default {
@@ -63,27 +63,27 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Issue</h1>
-        <button class="btn btn-primary" @click="showCreate = true">+ Nuova issue</button>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('issues.title') }}</h1>
+        <button class="btn btn-primary" @click="showCreate = true">{{ $t('issues.new') }}</button>
       </div>
 
       <div class="flex gap-3 mb-4 flex-wrap">
-        <SearchInput v-model="search" placeholder="Cerca per codice o nome…" />
+        <SearchInput v-model="search" :placeholder="$t('tasks.searchPlaceholder')" />
         <select v-model="filters.stato" class="field-input max-w-[10rem]">
-          <option value="">Tutti gli stati</option>
-          <option v-for="s in ISSUE_STATUSES" :key="s" :value="s">{{ s }}</option>
+          <option value="">{{ $t('common.allStatuses') }}</option>
+          <option v-for="s in ISSUE_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
         </select>
         <select v-model="filters.id_progetto" class="field-input max-w-[14rem]">
-          <option value="">Tutti i progetti</option>
+          <option value="">{{ $t('tasks.allProjects') }}</option>
           <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.codice }} — {{ p.nome }}</option>
         </select>
         <select v-model="filters.assegnatario" class="field-input max-w-[12rem]">
-          <option value="">Tutti gli assegnatari</option>
+          <option value="">{{ $t('tasks.allAssignees') }}</option>
           <option v-for="u in users" :key="u.usr_id" :value="u.usr_id">{{ u.name }}</option>
         </select>
         <label class="flex items-center gap-2 text-sm text-inksoft select-none">
           <input type="checkbox" v-model="hideClosed" class="rounded border-border" />
-          Nascondi chiuse
+          {{ $t('issues.hideClosed') }}
         </label>
       </div>
 
@@ -91,7 +91,7 @@ export default {
         :columns="COLUMNS"
         :rows="issues"
         :loading="loading"
-        empty-message="Nessuna issue trovata."
+        :empty-message="$t('issues.empty')"
         @row-click="openIssue"
       >
         <template #cell-task_nome="{ row }">{{ row.task_nome || '—' }}</template>

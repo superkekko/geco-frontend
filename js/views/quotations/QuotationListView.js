@@ -10,12 +10,12 @@ import { usePaginatedList } from '../../utils/usePaginatedList.js';
 import { formatMoney } from '../../utils/format.js';
 
 const COLUMNS = [
-  { key: 'codice', label: 'Codice', mono: true },
-  { key: 'nome', label: 'Preventivo' },
-  { key: 'intestazione', label: 'Cliente' },
-  { key: 'assegnatario', label: 'Assegnatario' },
-  { key: 'importo', label: 'Importo', class: 'text-right' },
-  { key: 'stato', label: 'Stato' },
+  { key: 'codice', labelKey: 'common.code', mono: true },
+  { key: 'nome', labelKey: 'quotations.one' },
+  { key: 'intestazione', labelKey: 'common.client' },
+  { key: 'assegnatario', labelKey: 'common.assignee' },
+  { key: 'importo', labelKey: 'common.amount', class: 'text-right' },
+  { key: 'stato', labelKey: 'common.status' },
 ];
 
 export default {
@@ -60,19 +60,19 @@ export default {
   template: /* html */ `
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Preventivi</h1>
-        <button class="btn btn-primary" @click="showCreate = true">+ Nuovo preventivo</button>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('quotations.title') }}</h1>
+        <button class="btn btn-primary" @click="showCreate = true">{{ $t('quotations.new') }}</button>
       </div>
 
       <div class="flex flex-wrap gap-3 mb-4">
-        <SearchInput v-model="search" placeholder="Cerca per codice o cliente…" />
+        <SearchInput v-model="search" :placeholder="$t('quotations.searchPlaceholder')" />
         <select v-model="filters.stato" class="field-input max-w-[12rem]">
-          <option value="">Tutti gli stati</option>
-          <option v-for="s in QUOTATION_STATUSES" :key="s" :value="s">{{ s }}</option>
+          <option value="">{{ $t('common.allStatuses') }}</option>
+          <option v-for="s in QUOTATION_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
         </select>
         <label class="flex items-center gap-2 text-sm text-inksoft select-none">
           <input type="checkbox" v-model="hideClosed" class="rounded border-border" />
-          Nascondi chiusi (vinti/persi)
+          {{ $t('quotations.hideClosed') }}
         </label>
       </div>
 
@@ -80,7 +80,7 @@ export default {
         :columns="COLUMNS"
         :rows="quotations"
         :loading="loading"
-        empty-message="Nessun preventivo trovato."
+        :empty-message="$t('quotations.empty')"
         @row-click="openQuotation"
       >
         <template #cell-importo="{ row }">{{ formatCurrency(row.importo) }}</template>
