@@ -19,7 +19,7 @@ export default {
     rows: { type: Array, default: () => [] },
     rowKey: { type: String, default: 'id' },
     loading: { type: Boolean, default: false },
-    emptyMessage: { type: String, default: 'Nessun risultato.' },
+    emptyMessage: { type: String, default: '' },
     clickableRows: { type: Boolean, default: true },
   },
   emits: ['row-click'],
@@ -42,12 +42,12 @@ export default {
         <tbody>
           <tr v-if="loading">
             <td :colspan="columns.length" class="px-4 py-10 text-center text-inksoft text-sm">
-              Caricamento…
+              {{ $t('common.loading') }}
             </td>
           </tr>
           <tr v-else-if="!rows.length">
             <td :colspan="columns.length" class="px-4 py-10 text-center text-inksoft text-sm">
-              {{ emptyMessage }}
+              {{ emptyMessage || $t('common.noResults') }}
             </td>
           </tr>
           <tr

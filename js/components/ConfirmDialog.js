@@ -17,26 +17,26 @@ export default {
   components: { Modal },
   props: {
     open: { type: Boolean, default: false },
-    title: { type: String, default: 'Conferma' },
-    message: { type: String, default: 'Sei sicuro di voler procedere?' },
-    confirmLabel: { type: String, default: 'Conferma' },
+    title: { type: String, default: '' },
+    message: { type: String, default: '' },
+    confirmLabel: { type: String, default: '' },
     danger: { type: Boolean, default: false },
     loading: { type: Boolean, default: false },
   },
   emits: ['confirm', 'close'],
   template: /* html */ `
-    <Modal :open="open" :title="title" size="sm" @close="$emit('close')">
-      <p class="text-sm text-inksoft">{{ message }}</p>
+    <Modal :open="open" :title="title || $t('common.confirm')" size="sm" @close="$emit('close')">
+      <p class="text-sm text-inksoft">{{ message || $t('common.areYouSure') }}</p>
 
       <template #footer>
-        <button class="btn btn-secondary" @click="$emit('close')" :disabled="loading">Annulla</button>
+        <button class="btn btn-secondary" @click="$emit('close')" :disabled="loading">{{ $t('common.cancel') }}</button>
         <button
           class="btn"
           :class="danger ? 'btn-danger' : 'btn-primary'"
           @click="$emit('confirm')"
           :disabled="loading"
         >
-          {{ loading ? 'Attendere…' : confirmLabel }}
+          {{ loading ? $t('common.pleaseWait') : (confirmLabel || $t('common.confirm')) }}
         </button>
       </template>
     </Modal>

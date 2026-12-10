@@ -1,7 +1,7 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { filesApi } from '../api/files.js';
 import ConfirmDialog from './ConfirmDialog.js';
-import { localeTag } from '../i18n/index.js';
+import { localeTag, t } from '../i18n/index.js';
 
 /**
  * Elenco allegati + upload, riusabile su qualsiasi modulo (client, project,
@@ -36,7 +36,7 @@ export default {
       try {
         files.value = await filesApi.list(props.reference, props.idReference);
       } catch (e) {
-        error.value = e.message || 'Errore nel caricamento degli allegati';
+        error.value = e.message || t('files.loadFailed');
       } finally {
         loading.value = false;
       }
@@ -56,7 +56,7 @@ export default {
         }
         await load();
       } catch (e) {
-        error.value = e.message || 'Caricamento non riuscito';
+        error.value = e.message || t('files.uploadFailed');
       } finally {
         uploading.value = false;
       }
@@ -79,13 +79,13 @@ export default {
         await filesApi.remove(id);
         files.value = files.value.filter((f) => f.id !== id);
       } catch (e) {
-        error.value = e.message || 'Eliminazione non riuscita';
+        error.value = e.message || t('files.deleteFailed');
       }
     }
 
     function download(file) {
       filesApi.download(file.id).catch((e) => {
-        error.value = e.message || 'Download non riuscito';
+        error.value = e.message || t('files.downloadFailed');
       });
     }
 
@@ -126,15 +126,15 @@ export default {
       >
         <input ref="fileInput" type="file" multiple class="hidden" @change="onInputChange" />
         <p class="text-sm text-inksoft">
-          <span class="text-brand font-medium">Trascina i file qui</span> oppure clicca per selezionarli
+          <span class="text-brand font-medium">{{ $t('files.dropHere') }}</span> {{ $t('files.orClick') }}
         </p>
-        <p v-if="uploading" class="text-xs text-brand mt-2">Caricamento in corso…</p>
+        <p v-if="uploading" class="text-xs text-brand mt-2">{{ $t('files.uploading') }}</p>
       </div>
 
       <p v-if="error" class="field-error">{{ error }}</p>
 
-      <p v-if="loading" class="text-sm text-inksoft">Caricamento…</p>
-      <p v-else-if="isEmpty" class="text-sm text-inksoft">Nessun allegato.</p>
+      <p v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
+      <p v-else-if="isEmpty" class="text-sm text-inksoft">{{ $t('files.empty') }}</p>
 
       <ul v-else class="divide-y divide-border border border-border rounded-lg overflow-hidden">
         <li v-for="file in files" :key="file.id" class="flex items-center gap-3 px-3 py-2.5 bg-surface">
@@ -145,16 +145,16 @@ export default {
           <span class="text-xs text-inksoft shrink-0">{{ formatSize(file.dimension) }}</span>
           <span class="text-xs text-inksoft shrink-0 hidden sm:inline">{{ formatDate(file.tms_ins) }}</span>
           <button class="text-xs text-inksoft hover:text-danger shrink-0" @click="deletingId = file.id">
-            Elimina
+            {{ $t('common.delete') }}
           </button>
         </li>
       </ul>
 
       <ConfirmDialog
         :open="deletingId !== null"
-        title="Eliminare l'allegato?"
-        message="L'operazione non è reversibile."
-        confirm-label="Elimina"
+        :title="$t('files.deleteTitle')"
+        :message="$t('common.irreversible')"
+        :confirm-label="$t('common.delete')"
         danger
         @confirm="confirmDelete"
         @close="deletingId = null"

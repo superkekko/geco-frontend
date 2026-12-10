@@ -11,7 +11,7 @@ export default {
   name: 'SearchInput',
   props: {
     modelValue: { type: String, default: '' },
-    placeholder: { type: String, default: 'Cerca…' },
+    placeholder: { type: String, default: '' },
   },
   emits: ['update:modelValue'],
   template: /* html */ `
@@ -22,7 +22,7 @@ export default {
       <input
         type="text"
         class="field-input pl-8"
-        :placeholder="placeholder"
+        :placeholder="placeholder || $t('common.searchPlaceholder')"
         :value="modelValue"
         @input="$emit('update:modelValue', $event.target.value)"
       />
@@ -30,7 +30,7 @@ export default {
         v-if="modelValue"
         type="button"
         class="absolute right-2 top-1/2 -translate-y-1/2 text-inksoft/60 hover:text-ink"
-        title="Cancella ricerca"
+        :title="$t('common.clearSearch')"
         @click="$emit('update:modelValue', '')"
       >✕</button>
     </div>

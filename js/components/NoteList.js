@@ -74,17 +74,17 @@ export default {
         <textarea
           v-model="newNote"
           rows="2"
-          placeholder="Scrivi una nota…"
+          :placeholder="$t('notes.placeholder')"
           class="field-input resize-none"
           @keydown.meta.enter="submitNew"
           @keydown.ctrl.enter="submitNew"
         ></textarea>
         <button class="btn btn-primary self-end" :disabled="busy || !newNote.trim()" @click="submitNew">
-          Aggiungi
+          {{ $t('common.add') }}
         </button>
       </div>
 
-      <p v-if="!notes.length" class="text-sm text-inksoft">Nessuna nota ancora.</p>
+      <p v-if="!notes.length" class="text-sm text-inksoft">{{ $t('notes.empty') }}</p>
 
       <ul class="space-y-3">
         <li v-for="note in notes" :key="note.id" class="border border-border rounded-lg p-3">
@@ -96,15 +96,15 @@ export default {
           <template v-if="editingId === note.id">
             <textarea v-model="editingText" rows="2" class="field-input resize-none mb-2"></textarea>
             <div class="flex gap-2 justify-end">
-              <button class="btn btn-ghost btn-sm" @click="cancelEdit">Annulla</button>
-              <button class="btn btn-primary btn-sm" @click="submitEdit(note.id)">Salva</button>
+              <button class="btn btn-ghost btn-sm" @click="cancelEdit">{{ $t('common.cancel') }}</button>
+              <button class="btn btn-primary btn-sm" @click="submitEdit(note.id)">{{ $t('common.save') }}</button>
             </div>
           </template>
           <template v-else>
             <p class="text-sm text-ink whitespace-pre-wrap">{{ note.nota }}</p>
             <div class="flex gap-3 justify-end mt-1.5">
-              <button class="text-xs text-inksoft hover:text-brand" @click="startEdit(note)">Modifica</button>
-              <button class="text-xs text-inksoft hover:text-danger" @click="deletingId = note.id">Elimina</button>
+              <button class="text-xs text-inksoft hover:text-brand" @click="startEdit(note)">{{ $t('common.edit') }}</button>
+              <button class="text-xs text-inksoft hover:text-danger" @click="deletingId = note.id">{{ $t('common.delete') }}</button>
             </div>
           </template>
         </li>
@@ -112,9 +112,9 @@ export default {
 
       <ConfirmDialog
         :open="deletingId !== null"
-        title="Eliminare la nota?"
-        message="L'operazione non è reversibile."
-        confirm-label="Elimina"
+        :title="$t('notes.deleteTitle')"
+        :message="$t('common.irreversible')"
+        :confirm-label="$t('common.delete')"
         danger
         @confirm="confirmDelete"
         @close="deletingId = null"

@@ -39,10 +39,10 @@ export default {
   template: /* html */ `
     <div v-if="totalPages > 1 || total > 0" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-border bg-paper/40 text-sm">
       <span class="text-inksoft text-xs sm:text-sm">
-        {{ rangeStart }}–{{ rangeEnd }} di {{ total }}
+        {{ rangeStart }}–{{ rangeEnd }} {{ $t('common.rangeOf') }} {{ total }}
       </span>
       <div v-if="totalPages > 1" class="flex items-center gap-1 flex-wrap">
-        <button class="btn btn-ghost btn-sm" :disabled="page <= 1" @click="$emit('change', page - 1)">‹ Prec</button>
+        <button class="btn btn-ghost btn-sm" :disabled="page <= 1" @click="$emit('change', page - 1)">‹ {{ $t('common.prev') }}</button>
         <button
           v-for="p in pageNumbers"
           :key="p"
@@ -50,7 +50,7 @@ export default {
           :class="p === page ? 'btn-primary' : 'btn-ghost'"
           @click="$emit('change', p)"
         >{{ p }}</button>
-        <button class="btn btn-ghost btn-sm" :disabled="page >= totalPages" @click="$emit('change', page + 1)">Succ ›</button>
+        <button class="btn btn-ghost btn-sm" :disabled="page >= totalPages" @click="$emit('change', page + 1)">{{ $t('common.next') }} ›</button>
       </div>
     </div>
   `,
