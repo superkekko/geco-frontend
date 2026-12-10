@@ -9,7 +9,7 @@ import FileList from '../../components/FileList.js';
 import ConfirmDialog from '../../components/ConfirmDialog.js';
 import EmployeeFormModal from './EmployeeFormModal.js';
 import { ApiError } from '../../api/http.js';
-import { localeTag } from '../../i18n/index.js';
+import { formatMoney } from '../../utils/format.js';
 
 const TABS = [
   { key: 'info', label: 'Informazioni' },
@@ -105,7 +105,7 @@ export default {
     
     function formatCurrency(value) {
       if (value === null || value === undefined || value === '') return '—';
-      return Number(value).toLocaleString(localeTag(), { style: 'currency', currency: 'EUR' });
+      return formatMoney(value);
     }
 
     async function saveAccount() {

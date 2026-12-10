@@ -2,6 +2,7 @@ import { reactive, watch, ref } from 'vue';
 import Modal from '../../components/Modal.js';
 import { timesheetsApi, EXPENSE_TYPES } from '../../api/timesheets.js';
 import { ApiError } from '../../api/http.js';
+import { currencySymbol } from '../../utils/format.js';
 
 const EMPTY_FORM = () => ({ expense_type: '', value: '', note: '' });
 
@@ -62,7 +63,7 @@ export default {
       }
     }
 
-    return { form, errors, saving, isEdit, EXPENSE_TYPES, save, remove };
+    return { form, errors, saving, isEdit, EXPENSE_TYPES, save, remove, currencySymbol };
   },
   template: /* html */ `
     <Modal :open="open" :title="isEdit ? 'Modifica spesa' : 'Nuova spesa'" size="sm" @close="$emit('close')">
@@ -75,7 +76,7 @@ export default {
           </select>
         </div>
         <div>
-          <label class="field-label">Importo (€) *</label>
+          <label class="field-label">Importo ({{ currencySymbol() }}) *</label>
           <NumericInput v-model="form.value" placeholder="0,00" class="field-input" />
         </div>
         <div>

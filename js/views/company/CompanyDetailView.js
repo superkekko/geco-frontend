@@ -31,7 +31,7 @@ export default {
 
     const billingForm = reactive({
       bill_type: 'month', importo: '', sconto: '', spazio: '', seats: 1,
-      regime_fiscale: 'RF01', valuta: 'EUR', iban: '', tipo_pagamento: 'MP05',
+      lingua: 'it', regime_fiscale: 'RF01', valuta: 'EUR', iban: '', tipo_pagamento: 'MP05',
       cassaprevidenziale: '', aliquotacassa: '', ivacassa: '',
       forecast_purge_day: 10,
     });
@@ -65,7 +65,7 @@ export default {
       Object.assign(billingForm, {
         bill_type: data.bill_type || 'month',
         importo: data.importo ?? '', sconto: data.sconto ?? '', spazio: data.spazio ?? '', seats: data.seats ?? 1,
-        regime_fiscale: data.regime_fiscale || 'RF01', valuta: data.valuta || 'EUR',
+        lingua: data.lingua || 'it', regime_fiscale: data.regime_fiscale || 'RF01', valuta: data.valuta || 'EUR',
         iban: data.iban || '', tipo_pagamento: data.tipo_pagamento || 'MP05',
         cassaprevidenziale: data.cassaprevidenziale || '',
         aliquotacassa: data.aliquotacassa ?? '', ivacassa: data.ivacassa ?? '',
@@ -91,8 +91,10 @@ export default {
     async function saveInfo() {
       infoErrors.value = [];
       if (!infoForm.name.trim()) { infoErrors.value = ['Il nome è obbligatorio']; return; }
-      if (!infoForm.piva.trim()) { infoErrors.value = ['La P.IVA è obbligatoria']; return; }
-      if (!infoForm.pec.trim())  { infoErrors.value = ['La PEC è obbligatoria']; return; }
+      // P.IVA e PEC servono alla fatturazione elettronica SDI: obbligatorie solo per le company italiane
+      const isIt = (company.value?.lingua || 'it') === 'it';
+      if (isIt && !infoForm.piva.trim()) { infoErrors.value = ['La P.IVA è obbligatoria']; return; }
+      if (isIt && !infoForm.pec.trim())  { infoErrors.value = ['La PEC è obbligatoria']; return; }
 
       savingInfo.value = true;
       try {
@@ -110,6 +112,7 @@ export default {
       savingBilling.value = true;
       try {
         const payload = { ...billingForm };
+        if (payload.lingua === 'it') payload.valuta = 'EUR'; // SDI: solo euro
         if (!isSuperAdmin) {
           delete payload.bill_type;
           delete payload.importo;
@@ -122,6 +125,9 @@ export default {
         }
         company.value = await companyApi.update(props.id, payload);
         fillForms(company.value);
+        if (Number(authStore.state.user?.company_id) === Number(props.id)) {
+          authStore.setCompanyProfile(company.value.lingua || 'it', company.value.valuta || 'EUR');
+        }
       } catch (e) {
         billingErrors.value = e instanceof ApiError ? (e.validation.length ? e.validation : [e.message]) : ['Errore imprevisto, riprova.'];
       } finally {
@@ -271,10 +277,33 @@ export default {
         </div>
 
         <div class="card p-5 space-y-3">
+          <p class="text-xs font-medium text-inksoft uppercase tracking-wide">{{ $t('company.profileTitle') }}</p>
+          <p class="text-xs text-inksoft">{{ $t('company.profileHelp') }}</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">{{ $t('company.language') }}</label>
+              <select v-model="billingForm.lingua" class="field-input" @change="billingForm.lingua === 'it' && (billingForm.valuta = 'EUR')">
+                <option value="it">{{ $t('company.langIt') }}</option>
+                <option value="en">{{ $t('company.langEn') }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">{{ $t('company.currency') }}</label>
+              <select v-model="billingForm.valuta" class="field-input">
+                <option value="EUR">{{ $t('company.currencyEur') }}</option>
+                <option value="USD" :disabled="billingForm.lingua === 'it'">{{ $t('company.currencyUsd') }}</option>
+              </select>
+              <p v-if="billingForm.lingua === 'it'" class="text-xs text-inksoft mt-1">{{ $t('company.usdNeedsEn') }}</p>
+            </div>
+          </div>
+          <p v-if="billingForm.lingua === 'en'" class="text-xs text-inksoft">{{ $t('company.noSdi') }}</p>
+        </div>
+
+        <div class="card p-5 space-y-3">
           <p class="text-xs font-medium text-inksoft uppercase tracking-wide">Impostazioni fiscali</p>
           <p class="text-xs text-inksoft">Usate per generare PDF e XML FatturaPA delle fatture di questa company.</p>
           <div class="grid grid-cols-2 gap-3">
-            <div>
+            <div v-if="billingForm.lingua === 'it'">
               <label class="field-label">Regime fiscale</label>
               <select v-model="billingForm.regime_fiscale" class="field-input">
                 <option v-for="r in REGIMI_FISCALI" :key="r.value" :value="r.value">{{ r.label }}</option>
@@ -291,7 +320,7 @@ export default {
             <label class="field-label">IBAN</label>
             <input v-model="billingForm.iban" type="text" class="field-input font-mono" />
           </div>
-          <div class="grid grid-cols-3 gap-3">
+          <div v-if="billingForm.lingua === 'it'" class="grid grid-cols-3 gap-3">
             <div>
               <label class="field-label">Cassa previdenziale</label>
               <input v-model="billingForm.cassaprevidenziale" type="text" placeholder="es. TC02" class="field-input" />
@@ -305,7 +334,7 @@ export default {
               <input v-model="billingForm.ivacassa" type="number" step="0.01" class="field-input" />
             </div>
           </div>
-          <p class="text-xs text-inksoft">Lascia "Cassa previdenziale" vuoto se non applicabile.</p>
+          <p v-if="billingForm.lingua === 'it'" class="text-xs text-inksoft">Lascia "Cassa previdenziale" vuoto se non applicabile.</p>
         </div>
 
         <div class="card p-5 space-y-3">

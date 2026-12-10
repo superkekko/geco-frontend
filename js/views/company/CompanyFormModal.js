@@ -4,25 +4,25 @@ import { companyApi, COMPANY_STATUSES } from '../../api/company.js';
 import { ApiError } from '../../api/http.js';
 
 const EMPTY_FORM = () => ({
-  name: '', piva: '', cf: '', pec: '', telefono: '', sede: '', nazione: 'IT',
+  name: '', lingua: 'it', valuta: 'EUR', piva: '', cf: '', pec: '', telefono: '', sede: '', nazione: 'IT',
   reference_mail: '', reference_user: '', reference_name: '',
   stato: 'In prova', bill_type: 'month', importo: '', sconto: '', spazio: '', seats: 1,
 });
 
-const OPTIONAL_FIELDS = ['cf', 'telefono', 'sede', 'nazione', 'stato', 'bill_type', 'importo', 'sconto', 'spazio', 'seats'];
+const OPTIONAL_FIELDS = ['cf', 'piva', 'pec', 'telefono', 'sede', 'nazione', 'stato', 'bill_type', 'importo', 'sconto', 'spazio', 'seats'];
 
 function buildPayload(form) {
   const payload = {
     name: form.name.trim(),
-    piva: form.piva.trim(),
-    pec: form.pec.trim(),
+    lingua: form.lingua,
+    valuta: form.lingua === 'it' ? 'EUR' : form.valuta,
     reference_mail: form.reference_mail.trim(),
     reference_user: form.reference_user.trim(),
     reference_name: form.reference_name.trim(),
   };
   for (const key of OPTIONAL_FIELDS) {
     if (form[key] !== '' && form[key] !== null && form[key] !== undefined) {
-      payload[key] = form[key];
+      payload[key] = typeof form[key] === 'string' ? form[key].trim() : form[key];
     }
   }
   return payload;
@@ -49,8 +49,8 @@ export default {
     async function save() {
       errors.value = [];
       if (!form.name.trim())           { errors.value = ['Il nome è obbligatorio']; return; }
-      if (!form.piva.trim())           { errors.value = ['La P.IVA è obbligatoria']; return; }
-      if (!form.pec.trim())            { errors.value = ['La PEC è obbligatoria']; return; }
+      if (form.lingua === 'it' && !form.piva.trim()) { errors.value = ['La P.IVA è obbligatoria']; return; }
+      if (form.lingua === 'it' && !form.pec.trim())  { errors.value = ['La PEC è obbligatoria']; return; }
       if (!form.reference_mail.trim()) { errors.value = ["La mail dell'amministratore è obbligatoria"]; return; }
       if (!form.reference_user.trim()) { errors.value = ["Lo username dell'amministratore è obbligatorio"]; return; }
       if (!form.reference_name.trim()) { errors.value = ["Il nome dell'amministratore è obbligatorio"]; return; }
@@ -81,7 +81,23 @@ export default {
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="field-label">P.IVA *</label>
+                <label class="field-label">{{ $t('company.language') }}</label>
+                <select v-model="form.lingua" class="field-input" @change="form.lingua === 'it' && (form.valuta = 'EUR')">
+                  <option value="it">{{ $t('company.langIt') }}</option>
+                  <option value="en">{{ $t('company.langEn') }}</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">{{ $t('company.currency') }}</label>
+                <select v-model="form.valuta" class="field-input" :disabled="form.lingua === 'it'">
+                  <option value="EUR">{{ $t('company.currencyEur') }}</option>
+                  <option value="USD">{{ $t('company.currencyUsd') }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label">{{ $t('company.vatNumber') }}{{ form.lingua === 'it' ? ' *' : '' }}</label>
                 <input v-model="form.piva" type="text" class="field-input" />
               </div>
               <div>
@@ -95,7 +111,7 @@ export default {
             </div>
             <div class="grid grid-cols-3 gap-3">
               <div>
-                <label class="field-label">PEC *</label>
+                <label class="field-label">{{ $t('company.pecEmail') }}{{ form.lingua === 'it' ? ' *' : '' }}</label>
                 <input v-model="form.pec" type="email" class="field-input" />
               </div>
               <div>

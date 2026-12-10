@@ -9,7 +9,7 @@ import PaginationBar from '../../components/PaginationBar.js';
 import StatusBadge from '../../components/StatusBadge.js';
 import InvoiceFormModal from './InvoiceFormModal.js';
 import { usePaginatedList } from '../../utils/usePaginatedList.js';
-import { localeTag } from '../../i18n/index.js';
+import { formatMoney } from '../../utils/format.js';
 
 const COLUMNS_BASE = [
   { key: 'numero', label: 'Numero', mono: true },
@@ -60,9 +60,9 @@ export default {
       router.push({ name: 'invoices-detail', params: { id: invoice.id } });
     }
 
-    function formatCurrency(value) {
+    function formatCurrency(value, currency) {
       if (value === null || value === undefined || value === '') return '—';
-      return Number(value).toLocaleString(localeTag(), { style: 'currency', currency: 'EUR' });
+      return formatMoney(value, currency);
     }
     
     function formatTipoDoc(code) {
@@ -112,7 +112,7 @@ export default {
         @row-click="openInvoice"
       >
     	<template #cell-tipo_doc="{ row }">{{ formatTipoDoc(row.tipo_doc) }}</template>
-        <template #cell-imponibile_totale="{ row }">{{ formatCurrency(row.imponibile_totale) }}</template>
+        <template #cell-imponibile_totale="{ row }">{{ formatCurrency(row.imponibile_totale, row.valuta) }}</template>
         <template #cell-status="{ row }"><StatusBadge :status="row.status" :tone-map="STATUS_TONES" /></template>
       </DataTable>
       <PaginationBar :page="page" :total-pages="totalPages" :total="total" :per-page="perPage" @change="goToPage" />
