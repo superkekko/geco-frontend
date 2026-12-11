@@ -1,14 +1,30 @@
+🇬🇧 English · [🇮🇹 Italiano](README.it.md)
+
 # GECO — Frontend
 
-Interfaccia web di GECO: Vue 3 + Vue Router, Tailwind via CDN, **nessuna build**.
-Sono file statici da pubblicare su un qualsiasi web server.
+GECO web interface: Vue 3 + Vue Router, Tailwind via CDN, **no build**.
+It is a set of static files to publish on any web server.
 
-- **Installazione e configurazione** (`js/config.js`, CORS, ecc.): vedi
-  [`INSTALL.md`](https://github.com/superkekko/geco-backend/blob/main/INSTALL.md) nel repository backend.
-- **Sviluppo** (struttura, convenzioni, come aggiungere pagine e chiamate API):
-  vedi [`DEVELOPMENT.md`](https://github.com/superkekko/geco-backend/blob/main/DEVELOPMENT.md) nel repository backend.
-- **Uso dell'applicazione**: vedi [`GUIDA-UTENTE.md`](GUIDA-UTENTE.md).
+- **Installation and configuration** (`js/config.js`, CORS, etc.): see
+  [`INSTALL.md`](https://github.com/superkekko/geco-backend/blob/main/INSTALL.md) in the backend repository.
+- **Development** (structure, conventions, how to add pages and API calls):
+  see [`DEVELOPMENT.md`](https://github.com/superkekko/geco-backend/blob/main/DEVELOPMENT.md) in the backend repository.
+- **Using the application**: see [`USER-GUIDE.md`](USER-GUIDE.md).
 
-Prova in locale: servi questa cartella con un server statico qualsiasi, ad
-esempio `python3 -m http.server 5173`, e imposta `API_BASE_URL` in
-`js/config.js` sull'indirizzo del backend.
+Try it locally: serve this folder with any static server, for example
+`python3 -m http.server 5173`, and set `API_BASE_URL` in `js/config.js` to the
+backend address.
+
+## Languages (i18n)
+
+- The interface is available in Italian (default) and English, chosen per user
+  in *My profile*. There is no build step: translations are JS files in
+  `js/i18n/locales/{it,en}.js`.
+- Every API request sends the `Accept-Language` header with the current
+  language, so the backend replies (errors, emails, notifications) in the
+  user's language.
+- To check that both files have the same keys:
+  `node tests/i18n-check.mjs`.
+- **Adding a language**: create the new file in `js/i18n/locales/`, register it
+  in `js/i18n/index.js` (`SUPPORTED_LOCALES`, messages and the profile
+  selector) and add `resources/lang` and the email templates on the backend.
