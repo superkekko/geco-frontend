@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { bulkApi, EXPORT_TYPES } from '../../api/bulk.js';
 import { ApiError } from '../../api/http.js';
+import { t } from '../../i18n/index.js';
 
 export default {
   name: 'ExportPanel',
@@ -28,7 +29,7 @@ export default {
         URL.revokeObjectURL(url);
         lastCount.value = data.length;
       } catch (e) {
-        error.value = e instanceof ApiError ? e.message : 'Errore imprevisto, riprova.';
+        error.value = e instanceof ApiError ? e.message : t('common.unexpectedError');
       } finally {
         loading.value = false;
       }
@@ -38,19 +39,19 @@ export default {
   },
   template: /* html */ `
     <div class="card p-5 space-y-3">
-      <p class="text-xs font-medium text-inksoft uppercase tracking-wide">Esporta</p>
-      <p class="text-sm text-inksoft">Scarica un file JSON con tutti i dati del tipo scelto per la tua company.</p>
+      <p class="text-xs font-medium text-inksoft uppercase tracking-wide">{{ $t('tools.export') }}</p>
+      <p class="text-sm text-inksoft">{{ $t('tools.exportHelp') }}</p>
 
       <div class="flex gap-2">
         <select v-model="type" class="field-input max-w-[14rem]">
-          <option v-for="t in EXPORT_TYPES" :key="t.value" :value="t.value">{{ t.label }}</option>
+          <option v-for="t in EXPORT_TYPES" :key="t.value" :value="t.value">{{ $t('tools.types.' + t.value) }}</option>
         </select>
         <button class="btn btn-primary" :disabled="loading" @click="download">
-          {{ loading ? 'Esportazione…' : 'Scarica JSON' }}
+          {{ loading ? $t('tools.exporting') : $t('tools.downloadJson') }}
         </button>
       </div>
 
-      <p v-if="lastCount !== null" class="text-sm text-success">{{ lastCount }} record esportati.</p>
+      <p v-if="lastCount !== null" class="text-sm text-success">{{ $t('tools.exported', { n: lastCount }) }}</p>
       <p v-if="error" class="field-error">{{ error }}</p>
     </div>
   `,

@@ -67,14 +67,14 @@ export default {
   template: /* html */ `
     <div class="max-w-2xl">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h1 class="font-display font-semibold text-xl text-ink">Notifiche</h1>
+        <h1 class="font-display font-semibold text-xl text-ink">{{ $t('notifications.title') }}</h1>
         <button v-if="unreadCount > 0" class="btn btn-secondary btn-sm" @click="markAllRead">
-          Segna tutte come lette ({{ unreadCount }})
+          {{ $t('notifications.markAllRead') }} ({{ unreadCount }})
         </button>
       </div>
 
-      <p v-if="loading" class="text-sm text-inksoft">Caricamento…</p>
-      <p v-else-if="!groups.length" class="text-sm text-inksoft">Nessuna notifica.</p>
+      <p v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
+      <p v-else-if="!groups.length" class="text-sm text-inksoft">{{ $t('notifications.empty') }}</p>
 
       <div v-else class="space-y-6">
         <div v-for="[label, group] in groups" :key="label">

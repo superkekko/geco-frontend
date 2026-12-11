@@ -2,7 +2,7 @@ import { ref, onMounted } from 'vue';
 import { cronApi } from '../../api/cron.js';
 import { ApiError } from '../../api/http.js';
 import StatusBadge from '../../components/StatusBadge.js';
-import { localeTag } from '../../i18n/index.js';
+import { localeTag, t, codeLabel } from '../../i18n/index.js';
 
 const STATUS_TONES = { idle: 'neutral', running: 'info', ok: 'success', error: 'danger' };
 
@@ -32,7 +32,7 @@ export default {
       try {
         jobs.value = await cronApi.setEnabled(job.job_key, !job.abilitato);
       } catch (e) {
-        runResult.value = { key: job.job_key, error: true, message: e instanceof ApiError ? e.message : 'Errore imprevisto' };
+        runResult.value = { key: job.job_key, error: true, message: e instanceof ApiError ? e.message : t('common.unexpectedError') };
       } finally {
         togglingKey.value = null;
       }
@@ -46,7 +46,7 @@ export default {
         runResult.value = { key: job.job_key, error: false, message: result.message };
         await load();
       } catch (e) {
-        runResult.value = { key: job.job_key, error: true, message: e instanceof ApiError ? e.message : 'Esecuzione fallita' };
+        runResult.value = { key: job.job_key, error: true, message: e instanceof ApiError ? e.message : t('cron.runFailed') };
       } finally {
         runningKey.value = null;
       }
@@ -57,33 +57,36 @@ export default {
       return new Date(iso.replace(' ', 'T')).toLocaleString(localeTag(), { dateStyle: 'short', timeStyle: 'short' });
     }
 
-    return { jobs, loading, runningKey, togglingKey, runResult, STATUS_TONES, toggle, runNow, formatDate };
+    const jobLabel = (job) => {
+      const l = codeLabel('cron.jobs', job.job_key);
+      return l === job.job_key ? job.descrizione : l; // job non noto: descrizione dal DB
+    };
+    return { jobLabel, jobs, loading, runningKey, togglingKey, runResult, STATUS_TONES, toggle, runNow, formatDate };
   },
   template: /* html */ `
     <div class="max-w-4xl">
-      <h1 class="font-display font-semibold text-xl text-ink mb-1">Cron</h1>
+      <h1 class="font-display font-semibold text-xl text-ink mb-1">{{ $t('cron.title') }}</h1>
       <p class="text-sm text-inksoft mb-5">
-        Un'unica voce nel cron di sistema (<span class="code-chip">bin/cron-master.php</span>, ogni minuto)
-        richiama internamente questi job in base alla schedulazione qui sotto — non serve configurare
-        nient'altro lato server. Da qui puoi anche abilitare/disabilitare i job o lanciarli subito.
+        {{ $t('cron.help1') }} (<span class="code-chip">bin/cron-master.php</span>, {{ $t('cron.everyMinute') }})
+        {{ $t('cron.help2') }}
       </p>
 
-      <p v-if="loading" class="text-sm text-inksoft">Caricamento…</p>
+      <p v-if="loading" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
 
       <div v-else class="space-y-3">
         <div v-for="job in jobs" :key="job.job_key" class="card p-4">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm font-medium text-ink">{{ job.descrizione }}</span>
+                <span class="text-sm font-medium text-ink">{{ jobLabel(job) }}</span>
                 <StatusBadge :status="job.stato" :tone-map="STATUS_TONES" />
               </div>
               <p class="text-xs text-inksoft mt-1">
                 <span class="code-chip">{{ job.job_key }}</span>
-                <span v-if="job.time_esecuzione" class="ml-2">Schedulazione: <span class="font-mono">{{ job.time_esecuzione }}</span></span>
+                <span v-if="job.time_esecuzione" class="ml-2">{{ $t('cron.schedule') }}: <span class="font-mono">{{ job.time_esecuzione }}</span></span>
               </p>
               <p class="text-xs text-inksoft mt-2">
-                Ultima esecuzione: {{ formatDate(job.ultima_esecuzione_start) }}
+                {{ $t('cron.lastRun') }}: {{ formatDate(job.ultima_esecuzione_start) }}
                 <template v-if="job.ultima_esecuzione_end"> → {{ formatDate(job.ultima_esecuzione_end) }}</template>
               </p>
               <p v-if="job.ultimo_esito" class="text-xs text-inksoft mt-1">{{ job.ultimo_esito }}</p>
@@ -102,14 +105,14 @@ export default {
                   class="accent-brand w-4 h-4"
                   @change="toggle(job)"
                 />
-                Abilitato
+                {{ $t('cron.enabled') }}
               </label>
               <button
                 class="btn btn-secondary btn-sm"
                 :disabled="runningKey === job.job_key || job.stato === 'running'"
                 @click="runNow(job)"
               >
-                {{ runningKey === job.job_key ? 'Esecuzione…' : 'Esegui ora' }}
+                {{ runningKey === job.job_key ? $t('cron.running') : $t('cron.runNow') }}
               </button>
             </div>
           </div>
