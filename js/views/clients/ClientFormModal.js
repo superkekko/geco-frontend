@@ -5,6 +5,7 @@ import { usersApi } from '../../api/users.js';
 import { ApiError } from '../../api/http.js';
 import { ROLE_GROUPS, usersInRoles } from '../../utils/roles.js';
 import { t } from '../../i18n/index.js';
+import { authStore } from '../../auth/authStore.js';
 
 const EMPTY_FORM = () => ({
   intestazione: '', piva: '', cf: '', pec: '', sede: '', telefono: '', mail: '', dettagli: '',
@@ -42,6 +43,8 @@ export default {
     const errors = ref([]);
     const saving = ref(false);
     const isEdit = ref(false);
+    // P.IVA e PEC servono alla fatturazione elettronica SDI: obbligatorie solo per le company con profilo italiano
+    const vatPecRequired = computed(() => (authStore.state.user?.company_lang || 'it') === 'it');
     const users = ref([]);
     const loadingUsers = ref(false);
 
@@ -63,8 +66,8 @@ export default {
       errors.value = [];
       if (!isEdit.value) {
         if (!form.intestazione.trim()) { errors.value = [t('clients.errHeading')]; return; }
-        if (!form.piva.trim()) { errors.value = [t('clients.errVat')]; return; }
-        if (!form.pec.trim()) { errors.value = [t('clients.errPec')]; return; }
+        if (vatPecRequired.value && !form.piva.trim()) { errors.value = [t('clients.errVat')]; return; }
+        if (vatPecRequired.value && !form.pec.trim()) { errors.value = [t('clients.errPec')]; return; }
         if (!form.sede.trim()) { errors.value = [t('clients.errSeat')]; return; }
         if (!form.assegnatario) { errors.value = [t('clients.errAssignee')]; return; }
         if (!form.supervisor) { errors.value = [t('clients.errSupervisor')]; return; }
@@ -87,7 +90,7 @@ export default {
     const assigneeOptions = computed(() => usersInRoles(users.value, ROLE_GROUPS.CLIENT_ASSIGNEE));
     const supervisorOptions = computed(() => usersInRoles(users.value, ROLE_GROUPS.CLIENT_SUPERVISOR));
 
-    return { form, errors, saving, isEdit, users, loadingUsers, assigneeOptions, supervisorOptions, save };
+    return { form, errors, saving, isEdit, vatPecRequired, users, loadingUsers, assigneeOptions, supervisorOptions, save };
   },
   template: /* html */ `
     <Modal :open="open" :title="isEdit ? $t('clients.editTitle') : $t('clients.newTitle')" size="md" @close="$emit('close')">
@@ -99,7 +102,7 @@ export default {
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">{{ $t('clients.vat') }} *</label>
+            <label class="field-label">{{ $t('clients.vat') }}{{ vatPecRequired ? ' *' : '' }}</label>
             <input v-model="form.piva" type="text" class="field-input" />
           </div>
           <div>
@@ -137,7 +140,7 @@ export default {
             <input v-model="form.mail" type="email" class="field-input" />
           </div>
           <div>
-            <label class="field-label">{{ $t('clients.pec') }} *</label>
+            <label class="field-label">{{ $t('clients.pec') }}{{ vatPecRequired ? ' *' : '' }}</label>
             <input v-model="form.pec" type="email" class="field-input" />
           </div>
         </div>
