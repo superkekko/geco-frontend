@@ -13,19 +13,19 @@ export default {
   template: /* html */ `
     <div class="space-y-6">
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <KpiCard label="Fatturato CY" :value="formatCurrency(data.kpi.invoice_cy)" :trend="data.kpi.invoice_yoy" />
-        <KpiCard label="Incassato CY" :value="formatCurrency(data.kpi.invoice_paid_cy)" :trend="data.kpi.invoice_paid_yoy" />
-        <KpiCard label="Scaduto non incassato" :value="formatCurrency(data.kpi.invoice_overdue)" />
-        <KpiCard label="Rapportini mese corrente" :value="data.kpi.timesh_current" />
-        <KpiCard label="Rapportini da approvare" :value="data.kpi.timesh_to_approve" />
-        <KpiCard label="Spese approvate CY" :value="formatCurrency(data.kpi.expenses_cy)" />
+        <KpiCard :label="$t('dash.invoicedCy')" :value="formatCurrency(data.kpi.invoice_cy)" :trend="data.kpi.invoice_yoy" />
+        <KpiCard :label="$t('dash.paidCy')" :value="formatCurrency(data.kpi.invoice_paid_cy)" :trend="data.kpi.invoice_paid_yoy" />
+        <KpiCard :label="$t('dash.overdue')" :value="formatCurrency(data.kpi.invoice_overdue)" />
+        <KpiCard :label="$t('dash.timesheetsCurrent')" :value="data.kpi.timesh_current" />
+        <KpiCard :label="$t('dash.timesheetsToApprove')" :value="data.kpi.timesh_to_approve" />
+        <KpiCard :label="$t('dash.expensesCy')" :value="formatCurrency(data.kpi.expenses_cy)" />
       </div>
 
       <div class="card p-4">
-        <h2 class="text-sm font-medium text-ink mb-3">Fatture scadute per cliente</h2>
+        <h2 class="text-sm font-medium text-ink mb-3">{{ $t('dash.overdueByClient') }}</h2>
         <BarChart
           :labels="data.charts.overdue_by_client.labels"
-          :series="[{ name: 'Scaduto', data: data.charts.overdue_by_client.values }]"
+          :series="[{ name: $t('dash.overdueSeries'), data: data.charts.overdue_by_client.values }]"
           :value-formatter="formatCurrency"
         />
       </div>

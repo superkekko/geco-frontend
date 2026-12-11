@@ -9,6 +9,7 @@ import HrDashboard from './dashboard/HrDashboard.js';
 import AccountingDashboard from './dashboard/AccountingDashboard.js';
 import AdminDashboard from './dashboard/AdminDashboard.js';
 import SuperAdminDashboard from './dashboard/SuperAdminDashboard.js';
+import { t } from '../i18n/index.js';
 
 // Un utente può avere più gruppi contemporaneamente (es. "Project Manager,Seller")
 // e quindi più dashboard disponibili — da qui il tab switcher. Ogni tipo mappa
@@ -47,7 +48,7 @@ export default {
       try {
         data.value = await dashboardApi.byType(type);
       } catch (e) {
-        error.value = e.message || 'Errore nel caricamento della dashboard';
+        error.value = e.message || t('dashboards.loadError');
       } finally {
         loadingData.value = false;
       }
@@ -68,7 +69,7 @@ export default {
           await selectTab(initial);
         }
       } catch (e) {
-        error.value = e.message || 'Errore nel caricamento della dashboard';
+        error.value = e.message || t('dashboards.loadError');
       } finally {
         loadingList.value = false;
       }
@@ -81,13 +82,13 @@ export default {
   },
   template: /* html */ `
     <div>
-      <h1 class="font-display font-semibold text-xl text-ink mb-1">Bentornato, {{ userName }}</h1>
+      <h1 class="font-display font-semibold text-xl text-ink mb-1">{{ $t('dashboards.welcome', { name: userName }) }}</h1>
 
-      <p v-if="loadingList" class="text-sm text-inksoft mt-4">Caricamento…</p>
+      <p v-if="loadingList" class="text-sm text-inksoft mt-4">{{ $t('common.loading') }}</p>
 
       <template v-else-if="!available.length">
         <p class="text-sm text-inksoft mt-4">
-          Nessuna dashboard disponibile per il tuo gruppo utente.
+          {{ $t('dashboards.none') }}
         </p>
       </template>
 
@@ -106,7 +107,7 @@ export default {
         <div v-else class="mb-5 mt-1"></div>
 
         <p v-if="error" class="field-error mb-4">{{ error }}</p>
-        <p v-else-if="loadingData" class="text-sm text-inksoft">Caricamento dati…</p>
+        <p v-else-if="loadingData" class="text-sm text-inksoft">{{ $t('dashboards.loadingData') }}</p>
 
         <component
           v-else-if="data && activeMeta"

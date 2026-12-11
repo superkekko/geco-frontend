@@ -15,18 +15,18 @@ export default {
     const openIssue = (row) => router.push({ name: 'issues-detail', params: { id: row.id } });
 
     const taskColumns = [
-      { key: 'codice', label: 'Codice', mono: true },
-      { key: 'nome', label: 'Task' },
-      { key: 'prj_nome', label: 'Progetto' },
-      { key: 'data_fine', label: 'Scadenza' },
-      { key: 'stato', label: 'Stato' },
+      { key: 'codice', labelKey: 'common.code', mono: true },
+      { key: 'nome', labelKey: 'tasks.one' },
+      { key: 'prj_nome', labelKey: 'projects.one' },
+      { key: 'data_fine', labelKey: 'issues.dueDate' },
+      { key: 'stato', labelKey: 'common.status' },
     ];
     const issueColumns = [
-      { key: 'codice', label: 'Codice', mono: true },
-      { key: 'nome', label: 'Issue' },
-      { key: 'prj_nome', label: 'Progetto' },
-      { key: 'data_scadenza', label: 'Scadenza' },
-      { key: 'stato', label: 'Stato' },
+      { key: 'codice', labelKey: 'common.code', mono: true },
+      { key: 'nome', labelKey: 'issues.one' },
+      { key: 'prj_nome', labelKey: 'projects.one' },
+      { key: 'data_scadenza', labelKey: 'issues.dueDate' },
+      { key: 'stato', labelKey: 'common.status' },
     ];
 
     return { openTask, openIssue, taskColumns, issueColumns };
@@ -34,40 +34,40 @@ export default {
   template: /* html */ `
     <div class="space-y-6">
       <div>
-        <h2 class="text-sm font-medium text-inksoft mb-2">Task</h2>
+        <h2 class="text-sm font-medium text-inksoft mb-2">{{ $t('tasks.title') }}</h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <KpiCard label="Aperti" :value="data.task.open" />
-          <KpiCard label="In ritardo" :value="data.task.overdue" />
-          <KpiCard label="Completati" :value="data.task.completed" />
+          <KpiCard :label="$t('dash.openM')" :value="data.task.open" />
+          <KpiCard :label="$t('dash.late')" :value="data.task.overdue" />
+          <KpiCard :label="$t('dash.completedM')" :value="data.task.completed" />
         </div>
       </div>
 
       <div>
-        <h2 class="text-sm font-medium text-inksoft mb-2">Issue</h2>
+        <h2 class="text-sm font-medium text-inksoft mb-2">{{ $t('issues.title') }}</h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <KpiCard label="Aperte" :value="data.issue.open" />
-          <KpiCard label="In ritardo" :value="data.issue.overdue" />
-          <KpiCard label="Chiuse" :value="data.issue.completed" />
+          <KpiCard :label="$t('dash.openF')" :value="data.issue.open" />
+          <KpiCard :label="$t('dash.late')" :value="data.issue.overdue" />
+          <KpiCard :label="$t('dash.closedF')" :value="data.issue.completed" />
         </div>
       </div>
 
       <div class="card p-4">
-        <h2 class="text-sm font-medium text-ink mb-3">Completamenti — ultimi 30 giorni</h2>
+        <h2 class="text-sm font-medium text-ink mb-3">{{ $t('dash.completions30') }}</h2>
         <LineChart
           :labels="data.trend.labels"
-          :series="[{ name: 'Task', data: data.trend.tasks }, { name: 'Issue', data: data.trend.issues }]"
+          :series="[{ name: $t('tasks.title'), data: data.trend.tasks }, { name: $t('issues.title'), data: data.trend.issues }]"
         />
       </div>
 
       <div v-if="data.task.upcoming.length">
-        <h2 class="text-sm font-medium text-inksoft mb-2">Prossime scadenze — Task</h2>
+        <h2 class="text-sm font-medium text-inksoft mb-2">{{ $t('dash.upcomingTasks') }}</h2>
         <DataTable :columns="taskColumns" :rows="data.task.upcoming" @row-click="openTask">
           <template #cell-stato="{ row }"><StatusBadge :status="row.stato" /></template>
         </DataTable>
       </div>
 
       <div v-if="data.issue.upcoming.length">
-        <h2 class="text-sm font-medium text-inksoft mb-2">Prossime scadenze — Issue</h2>
+        <h2 class="text-sm font-medium text-inksoft mb-2">{{ $t('dash.upcomingIssues') }}</h2>
         <DataTable :columns="issueColumns" :rows="data.issue.upcoming" @row-click="openIssue">
           <template #cell-stato="{ row }"><StatusBadge :status="row.stato" /></template>
         </DataTable>
