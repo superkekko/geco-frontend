@@ -1,5 +1,6 @@
 import { API_BASE_URL } from '../config.js';
 import { authStore } from '../auth/authStore.js';
+import { currentLocale } from '../i18n/index.js';
 
 /**
  * Errore normalizzato per tutte le chiamate API.
@@ -36,6 +37,7 @@ export async function request(path, { method = 'GET', body, query } = {}) {
       headers: {
         'Content-Type': 'application/json',
         ...(authStore.state.accessToken ? { Authorization: `Bearer ${authStore.state.accessToken}` } : {}),
+        'Accept-Language': currentLocale(),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
@@ -90,6 +92,7 @@ export async function requestUpload(path, formData) {
       method: 'POST',
       headers: {
         ...(authStore.state.accessToken ? { Authorization: `Bearer ${authStore.state.accessToken}` } : {}),
+        'Accept-Language': currentLocale(),
       },
       body: formData,
     });
@@ -123,6 +126,7 @@ export async function requestDownload(path) {
     fetch(url, {
       headers: {
         ...(authStore.state.accessToken ? { Authorization: `Bearer ${authStore.state.accessToken}` } : {}),
+        'Accept-Language': currentLocale(),
       },
     });
 
