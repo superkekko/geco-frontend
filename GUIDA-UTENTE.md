@@ -1,3 +1,5 @@
+[🇬🇧 English](USER-GUIDE.md) · 🇮🇹 Italiano
+
 # GECO — Guida utente
 
 GECO è il gestionale della tua azienda: clienti, preventivi, progetti, task,
@@ -59,6 +61,9 @@ la password attuale e due volte la nuova.
 - **Note** — ogni record può avere note testuali con autore e data.
 - **Allegati** — puoi caricare file su quasi tutti i record, scaricarli ed
   eliminarli. C'è un limite di dimensione per file (di norma 25 MB).
+- **Lingua e numeri** — l'interfaccia è nella lingua scelta nel tuo profilo
+  (italiano o inglese, vedi il capitolo 16). Date, importi e separatore
+  decimale la seguono: virgola in italiano, punto in inglese.
 - **Osservatori** — su task e issue puoi aggiungere persone che vogliono
   restare aggiornate: riceveranno le notifiche di quel record.
 
@@ -199,7 +204,11 @@ riga*), con imponibile, IVA e totali calcolati automaticamente.
   passo successivo, senza salti né ritorni indietro, e si può **annullare** la
   fattura fino a prima del pagamento.
 - **PDF** e **XML** — dal dettaglio scarichi la fattura in PDF e il file XML
-  per la fatturazione elettronica.
+  per la fatturazione elettronica (l'XML esiste solo per le aziende con profilo
+  italiano, vedi il capitolo 14).
+- **Lingua e valuta** — dipendono dal profilo dell'azienda (capitolo 14). Una
+  fattura già emessa conserva la lingua e la valuta con cui è stata creata,
+  anche se il profilo dell'azienda cambia in seguito.
 
 > L'XML generato da GECO va sempre controllato e inviato attraverso il tuo
 > canale abituale (intermediario o portale SdI): GECO non lo trasmette da solo.
@@ -244,6 +253,17 @@ I dati fiscali dell'azienda, la **fatturazione** dell'abbonamento (posti,
 spazio, giorno di pulizia dei previsionali) e le fatture di abbonamento
 ricevute.
 
+**Lingua / profilo e valuta.** Solo **Admin** e **SuperAdmin** possono
+impostare, nella scheda azienda, i campi *Lingua / profilo* e *Valuta*:
+
+- **Italiano — fatturazione elettronica SDI**: fatture con XML per lo SDI e
+  PDF, P.IVA e PEC obbligatorie, valuta euro.
+- **English — solo PDF**: solo PDF in inglese, P.IVA e PEC facoltative, valuta
+  euro o dollaro USA.
+
+La lingua dell'azienda riguarda la fatturazione e non cambia la lingua
+dell'interfaccia, che è personale.
+
 ## 15. Strumenti (esporta e importa)
 
 *Chi la usa: Admin.*
@@ -261,6 +281,9 @@ Da **Il mio profilo** puoi:
 
 - modificare i tuoi dati e la **foto** (viene ritagliata in quadrato);
 - cambiare la **password**;
+- scegliere la **lingua dell'interfaccia** (*Lingua*: italiano o inglese; di
+  default è l'italiano). Vale per il tuo utente, anche su altri dispositivi, e
+  si applica pure alle email, alle notifiche e ai messaggi d'errore che ricevi;
 - decidere se ricevere le **notifiche via email**;
 - se sei un dipendente, aggiungere **studi, certificazioni e competenze**.
 
@@ -287,6 +310,10 @@ timesheet è già *approvato*, va prima riaperto.
 
 **Non riesco a creare un nuovo utente.**
 Probabilmente i posti dell'abbonamento sono esauriti.
+
+**Voglio usare GECO in inglese.**
+Vai su **Il mio profilo**, scegli *English* in *Lingua* e salva le preferenze.
+La lingua delle fatture, invece, dipende dal profilo dell'azienda.
 
 **Non arrivano le email.**
 Controlla lo spam. Se non arrivano nemmeno quelle di recupero password, avvisa
