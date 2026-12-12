@@ -166,7 +166,7 @@ function buildUrl(path, query) {
   }
   // Importante: restituire l'URL assoluto così com'è. Se API_BASE_URL è relativo
   // (es. '/api', stessa origine del BE) `url` risolve comunque contro l'origine
-  // corrente; se è assoluto (es. https://gecobe...:9443/api) va preservato per
+  // corrente; se è assoluto (es. https://api.esempio.it/api) va preservato per
   // intero, altrimenti fetch() lo risolverebbe contro l'origine della pagina.
   return url.toString();
 }
