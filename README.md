@@ -28,3 +28,7 @@ backend address.
 - **Adding a language**: create the new file in `js/i18n/locales/`, register it
   in `js/i18n/index.js` (`SUPPORTED_LOCALES`, messages and the profile
   selector) and add `resources/lang` and the email templates on the backend.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Third-party components: [THIRD-PARTY.md](THIRD-PARTY.md).
