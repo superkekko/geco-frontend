@@ -28,3 +28,7 @@ esempio `python3 -m http.server 5173`, e imposta `API_BASE_URL` in
 - **Aggiungere una lingua**: crea il nuovo file in `js/i18n/locales/`,
   registralo in `js/i18n/index.js` (`SUPPORTED_LOCALES`, messaggi e selettore
   nel profilo) e aggiungi sul backend `resources/lang` e i template email.
+
+## Licenza
+
+MIT — vedi [LICENSE](LICENSE). Componenti di terze parti: [THIRD-PARTY.it.md](THIRD-PARTY.it.md).
