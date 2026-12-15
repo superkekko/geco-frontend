@@ -117,7 +117,7 @@ export default {
         const dashedPoints = points.slice(splitAt);
         return {
           name: s.name,
-          color: PALETTE[si % PALETTE.length],
+          color: s.color || PALETTE[si % PALETTE.length],
           solidPath: solidPoints.length > 1 ? toPath(solidPoints) : '',
           dashedPath: hasSplit && dashedPoints.length > 1 ? toPath(dashedPoints) : '',
           points,
@@ -147,7 +147,7 @@ export default {
         <div class="flex flex-wrap gap-6">
           <div v-for="(s, si) in series" :key="s.name">
             <p class="text-xs text-inksoft mb-1">{{ s.name }}</p>
-            <p class="text-xl font-display font-semibold" :style="{ color: PALETTE[si % PALETTE.length] }">
+            <p class="text-xl font-display font-semibold" :style="{ color: s.color || PALETTE[si % PALETTE.length] }">
               {{ valueFormatter(s.data[0]) }}
             </p>
           </div>
@@ -194,7 +194,7 @@ export default {
         </div>
         <div v-if="series.length > 1 || referenceLines.length || dashedFrom != null" class="flex flex-wrap gap-3 mt-2 px-1">
           <span v-for="(s, si) in series" :key="s.name" class="flex items-center gap-1.5 text-xs text-inksoft">
-            <span class="w-2.5 h-2.5 rounded-sm inline-block" :style="{ background: PALETTE[si % PALETTE.length] }"></span>
+            <span class="w-2.5 h-2.5 rounded-sm inline-block" :style="{ background: s.color || PALETTE[si % PALETTE.length] }"></span>
             {{ s.name }}
           </span>
           <span v-for="r in refLines" :key="r.name" class="flex items-center gap-1.5 text-xs text-inksoft">

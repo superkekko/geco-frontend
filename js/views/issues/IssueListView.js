@@ -15,7 +15,7 @@ const COLUMNS = [
   { key: 'nome', labelKey: 'issues.one' },
   { key: 'prj_nome', labelKey: 'projects.one' },
   { key: 'task_nome', labelKey: 'issues.linkedTask' },
-  { key: 'assegnatario', labelKey: 'common.assignee' },
+  { key: 'assegnatario_nome', labelKey: 'common.assignee' },
   { key: 'stato', labelKey: 'common.status' },
 ];
 
@@ -95,6 +95,7 @@ export default {
         @row-click="openIssue"
       >
         <template #cell-task_nome="{ row }">{{ row.task_nome || '—' }}</template>
+        <template #cell-assegnatario_nome="{ row }">{{ row.assegnatario_nome || row.assegnatario || '—' }}</template>
         <template #cell-stato="{ row }"><StatusBadge :status="row.stato" /></template>
       </DataTable>
       <PaginationBar :page="page" :total-pages="totalPages" :total="total" :per-page="perPage" @change="goToPage" />

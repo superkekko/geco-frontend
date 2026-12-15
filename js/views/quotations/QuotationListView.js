@@ -13,7 +13,7 @@ const COLUMNS = [
   { key: 'codice', labelKey: 'common.code', mono: true },
   { key: 'nome', labelKey: 'quotations.one' },
   { key: 'intestazione', labelKey: 'common.client' },
-  { key: 'assegnatario', labelKey: 'common.assignee' },
+  { key: 'assegnatario_nome', labelKey: 'common.assignee' },
   { key: 'importo', labelKey: 'common.amount', class: 'text-right' },
   { key: 'stato', labelKey: 'common.status' },
 ];
@@ -84,6 +84,7 @@ export default {
         @row-click="openQuotation"
       >
         <template #cell-importo="{ row }">{{ formatCurrency(row.importo) }}</template>
+        <template #cell-assegnatario_nome="{ row }">{{ row.assegnatario_nome || row.assegnatario || '—' }}</template>
         <template #cell-stato="{ row }"><StatusBadge :status="row.stato" /></template>
       </DataTable>
       <PaginationBar :page="page" :total-pages="totalPages" :total="total" :per-page="perPage" @change="goToPage" />

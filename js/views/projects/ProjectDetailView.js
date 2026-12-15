@@ -226,9 +226,9 @@ export default {
       const rows = economics.value?.andamento || [];
       if (!rows.length) return [];
       return [
-        { name: t('projects.cumRevenue'), data: rows.map((r) => r.ricavi) },
-        { name: t('projects.cumCost'), data: rows.map((r) => r.costi) },
-        { name: t('projects.cumMargin'), data: rows.map((r) => r.margine) },
+        { name: t('projects.seriesRevenue'), color: '#3F8F5F', data: rows.map((r) => r.ricavi) },
+        { name: t('projects.seriesCost'), color: '#C1473A', data: rows.map((r) => r.costi) },
+        { name: t('projects.seriesMargin'), color: '#1F4E8C', data: rows.map((r) => r.margine) },
       ];
     });
     // Indice dell'ultimo punto "reale" (non previsionale): da lì in poi
@@ -315,7 +315,7 @@ export default {
         <p v-if="loadingEconomics" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
         <template v-else-if="economics">
           <div class="card p-5 mb-4">
-            <p class="text-xs text-brand font-semibold mb-3 uppercase tracking-wide">{{ $t('projects.cumulative') }}</p>
+            <p class="text-xs text-brand font-semibold mb-3 uppercase tracking-wide">{{ $t('projects.trendTitle') }}</p>
             <LineChart
               :labels="andamentoLabels" :series="andamentoSeries" :reference-lines="andamentoReferenceLines"
               :dashed-from="andamentoSplitIndex" :value-formatter="formatCurrency" :height="320"

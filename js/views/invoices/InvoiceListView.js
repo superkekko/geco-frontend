@@ -1,4 +1,4 @@
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { invoicesApi, INVOICE_STATUSES, INVOICE_TIPO_DOC } from '../../api/invoices.js';
 import { codeLabel } from '../../i18n/index.js';
@@ -33,6 +33,12 @@ export default {
     const companies = ref([]);
     const showCreate = ref(false);
     const filters = reactive({ status: '', tipo_doc: '', ...(isSuperAdmin ? { client_id: '' } : {}) });
+    // Di default nasconde annullate e pagate (ignorato se si sceglie uno stato)
+    const hideClosed = ref(true);
+    const activeFilters = computed(() => ({
+      ...filters,
+      ...(hideClosed.value ? { exclude_closed: 1 } : {}),
+    }));
 
     // SuperAdmin gestisce le fatture di tutte le company (vedi
     // InvoiceService::listForUser) — colonna e filtro azienda in più
@@ -43,7 +49,7 @@ export default {
 
     const {
       rows: invoices, loading, search, page, total, totalPages, perPage, load, goToPage,
-    } = usePaginatedList((f) => invoicesApi.list(f), { extraFilters: filters });
+    } = usePaginatedList((f) => invoicesApi.list(f), { extraFilters: activeFilters });
 
     onMounted(async () => {
       if (isSuperAdmin) {
@@ -72,7 +78,7 @@ export default {
 
     return {
       invoices, companies, loading, search, page, total, totalPages, perPage, goToPage,
-      showCreate, filters, isSuperAdmin,
+      showCreate, filters, hideClosed, isSuperAdmin,
       COLUMNS, INVOICE_STATUSES, INVOICE_TIPO_DOC, STATUS_TONES, formatTipoDoc,
       openInvoice, onCreated, formatCurrency,
     };
@@ -103,6 +109,10 @@ export default {
           <option value="">{{ $t('invoices.allTypes') }}</option>
           <option v-for="(label, code) in INVOICE_TIPO_DOC" :key="code" :value="code">{{ $code('docTypes', code) }}</option>
         </select>
+        <label class="flex items-center gap-2 text-sm text-inksoft select-none">
+          <input type="checkbox" v-model="hideClosed" class="rounded border-border" />
+          {{ $t('invoices.hideClosed') }}
+        </label>
       </div>
 
       <DataTable

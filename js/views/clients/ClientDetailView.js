@@ -246,12 +246,15 @@ export default {
       <div v-else-if="activeTab === 'projects'">
         <p v-if="!client.projects.length" class="text-sm text-inksoft">{{ $t('clients.noProjects') }}</p>
         <ul class="space-y-2">
-          <li v-for="p in client.projects" :key="p.id" class="card p-3.5 flex items-center justify-between">
-            <div>
-              <p class="text-sm font-medium text-ink">{{ p.nome }}</p>
-              <p class="text-xs text-inksoft font-mono">{{ p.codice }}</p>
-            </div>
-            <StatusBadge :status="p.stato" />
+          <li v-for="p in client.projects" :key="p.id">
+            <router-link :to="{ name: 'projects-detail', params: { id: p.id } }"
+              class="card p-3.5 flex items-center justify-between hover:border-brand transition-colors">
+              <div>
+                <p class="text-sm font-medium text-ink">{{ p.nome }}</p>
+                <p class="text-xs text-inksoft font-mono">{{ p.codice }}</p>
+              </div>
+              <StatusBadge :status="p.stato" />
+            </router-link>
           </li>
         </ul>
       </div>
