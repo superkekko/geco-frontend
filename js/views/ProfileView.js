@@ -112,7 +112,7 @@ export default {
       pwSuccess.value = false;
 
       if (pwForm.new_password !== pwForm.confirm_password) {
-        pwErrors.value = ['Le due password non coincidono'];
+        pwErrors.value = [t('auth.passwordMismatch')];
         return;
       }
       if (!PASSWORD_RULES.test(pwForm.new_password)) {

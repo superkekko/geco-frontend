@@ -203,7 +203,7 @@ export default {
           </span>
           <span v-if="dashedFrom != null" class="flex items-center gap-1.5 text-xs text-inksoft">
             <span class="w-2.5 h-0 border-t-2 border-dashed inline-block border-inksoft"></span>
-            Previsionale (proiezione)
+            {{ $t('charts.forecastProjection') }}
           </span>
         </div>
       </template>

@@ -230,6 +230,10 @@ export default {
     noInvoices: 'No invoices issued yet.',
   },
   auth: {
+    passwordMismatch: 'The two passwords do not match',
+    loginFailed: 'Sign-in failed',
+    requestFailed: 'Request failed',
+    sessionInvalid: 'Session invalid or expired',
     loginSubtitle: 'Sign in to your workspace',
     username: 'Username',
     password: 'Password',
@@ -439,6 +443,7 @@ export default {
     noData: 'No data available',
     clickToOpen: 'click to open the project',
     forecast: 'forecast',
+    forecastProjection: 'Forecast (projection)',
   },
   issues: {
     title: 'Issues',

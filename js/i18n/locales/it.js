@@ -231,6 +231,10 @@ export default {
     noInvoices: 'Nessuna fattura ancora emessa.',
   },
   auth: {
+    passwordMismatch: 'Le due password non coincidono',
+    loginFailed: 'Accesso non riuscito',
+    requestFailed: 'Richiesta non riuscita',
+    sessionInvalid: 'Sessione non valida o scaduta',
     loginSubtitle: 'Accedi al tuo spazio di lavoro',
     username: 'Username',
     password: 'Password',
@@ -440,6 +444,7 @@ export default {
     noData: 'Nessun dato disponibile',
     clickToOpen: 'clic per aprire il progetto',
     forecast: 'previsionale',
+    forecastProjection: 'Previsionale (proiezione)',
   },
   issues: {
     title: 'Issue',

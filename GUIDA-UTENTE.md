@@ -164,7 +164,10 @@ Il timesheet è il riepilogo mensile di ore e spese di una persona.
 4. Con **+ spesa** aggiungi le note spese (vitto, alloggio, trasporto,
    carburante, altro) con importo e, se vuoi, il giustificativo in allegato.
 
-I giorni festivi sono riconosciuti automaticamente.
+I giorni festivi sono riconosciuti automaticamente in base alla **sede** dell'utente.
+Indica la località seguita dallo stato tra parentesi, ad esempio `Trento (IT)` o
+`London (GB)`: verranno calcolate le festività nazionali di quello stato. Se non
+indichi lo stato si considera l'Italia.
 
 ### Stati e approvazione
 **aperto → inviato → approvato.**
