@@ -163,7 +163,10 @@ The timesheet is a person's monthly summary of hours and expenses.
 4. With **+ expense** add expense claims (meals, lodging, transport, fuel,
    other) with the amount and, if you wish, the receipt as an attachment.
 
-Public holidays are recognised automatically.
+Public holidays are recognised automatically, based on the user's **location**.
+Enter the location followed by the country code in brackets, for example
+`Trento (IT)` or `London (GB)`: the national holidays of that country are then
+used. If no country is given, Italy is assumed.
 
 ### Statuses and approval
 **open → sent → approved.**

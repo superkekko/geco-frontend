@@ -1,6 +1,6 @@
 import { reactive, readonly } from 'vue';
 import { API_BASE_URL } from '../config.js';
-import { setLocale } from '../i18n/index.js';
+import { setLocale, t } from '../i18n/index.js';
 
 // Stato reattivo condiviso da tutta l'app (un solo store, nessuna libreria esterna serve).
 const state = reactive({
@@ -74,7 +74,7 @@ async function login(username, password) {
   const body = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    const err = new Error(body.error || 'Accesso non riuscito');
+    const err = new Error(body.error || t('auth.loginFailed'));
     err.status = res.status;
     throw err;
   }
@@ -95,7 +95,7 @@ async function forgotPassword(email) {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(body.error || 'Richiesta non riuscita');
+    const err = new Error(body.error || t('auth.requestFailed'));
     err.status = res.status;
     throw err;
   }
@@ -140,7 +140,7 @@ async function logout() {
  */
 function refreshSession() {
   if (!state.refreshToken) {
-    return Promise.reject(new Error('Nessun refresh token disponibile'));
+    return Promise.reject(new Error(t('auth.sessionInvalid')));
   }
 
   if (!refreshPromise) {
@@ -150,7 +150,7 @@ function refreshSession() {
       body: JSON.stringify({ refresh_token: state.refreshToken }),
     })
       .then(async (res) => {
-        if (!res.ok) throw new Error('Refresh token non valido o scaduto');
+        if (!res.ok) throw new Error(t('auth.sessionInvalid'));
         const body = await res.json();
         setSession(body);
         return state.accessToken;
