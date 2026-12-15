@@ -12,7 +12,7 @@ const COLUMNS = [
   { key: 'intestazione', labelKey: 'common.client' },
   { key: 'piva', labelKey: 'clients.vat', mono: true },
   { key: 'mail', labelKey: 'common.email' },
-  { key: 'assegnatario', labelKey: 'common.assignee' },
+  { key: 'assegnatario_nome', labelKey: 'common.assignee' },
   { key: 'status', labelKey: 'common.status' },
 ];
 
@@ -65,6 +65,7 @@ export default {
         :empty-message="$t('clients.empty')"
         @row-click="openClient"
       >
+        <template #cell-assegnatario_nome="{ row }">{{ row.assegnatario_nome || row.assegnatario || '—' }}</template>
         <template #cell-status="{ row }">
           <StatusBadge :status="row.status" />
         </template>

@@ -14,7 +14,7 @@ const COLUMNS = [
   { key: 'codice', labelKey: 'common.code', mono: true },
   { key: 'nome', labelKey: 'tasks.one' },
   { key: 'prj_nome', labelKey: 'projects.one' },
-  { key: 'assegnatario', labelKey: 'common.assignee' },
+  { key: 'assegnatario_nome', labelKey: 'common.assignee' },
   { key: 'avanzamento', labelKey: 'common.progress', class: 'w-40' },
   { key: 'stato', labelKey: 'common.status' },
 ];
@@ -102,6 +102,7 @@ export default {
             <span class="text-xs text-inksoft w-8 text-right">{{ row.avanzamento || 0 }}%</span>
           </div>
         </template>
+        <template #cell-assegnatario_nome="{ row }">{{ row.assegnatario_nome || row.assegnatario || '—' }}</template>
         <template #cell-stato="{ row }"><StatusBadge :status="row.stato" /></template>
       </DataTable>
       <PaginationBar :page="page" :total-pages="totalPages" :total="total" :per-page="perPage" @change="goToPage" />
