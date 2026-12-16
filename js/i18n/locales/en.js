@@ -174,6 +174,10 @@ export default {
     en: 'English',
   },
   company: {
+    iban: 'IBAN / account number',
+    ibanHint: 'Printed on invoices paid by bank transfer (MP05). Italian companies must enter a valid IBAN.',
+    bic: 'BIC / SWIFT',
+    bankName: 'Bank',
     profileTitle: 'Company language and currency',
     profileHelp: 'The language sets the invoicing type: Italian = electronic invoicing (XML for the SDI + PDF); English = PDF only, in English. Each invoice keeps the language and currency it was issued with.',
     language: 'Language / profile',
@@ -346,6 +350,11 @@ export default {
     errPersonName: 'Name is required',
   },
   projects: {
+    marginBudget: 'Budget margin',
+    marginConsolidated: 'Consolidated margin',
+    marginEoy: 'End-of-year margin (EoY)',
+    marginEop: 'End-of-project margin (EoP)',
+    marginsHint: 'Consolidated: timesheets and invoices booked so far. EoY / EoP: consolidated plus forecast entries up to 31 Dec / all forecast entries.',
     title: 'Projects',
     one: 'Project',
     back: '← Projects',
