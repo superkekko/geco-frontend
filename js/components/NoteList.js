@@ -28,8 +28,9 @@ export default {
     const editingId = ref(null);
     const editingText = ref('');
     const deletingId = ref(null);
-    // Solo l'autore può eliminare una nota (il backend lo impone comunque)
+    // Solo l'autore può modificare ed eliminare una nota (il backend lo impone comunque)
     const canDelete = (note) => !note.utente_ins || note.utente_ins === authStore.state.user?.usr_id;
+    const canEdit = canDelete;
 
     function submitNew() {
       const text = newNote.value.trim();
@@ -67,7 +68,7 @@ export default {
     }
 
     return {
-      newNote, editingId, editingText, deletingId, canDelete,
+      newNote, editingId, editingText, deletingId, canDelete, canEdit,
       submitNew, startEdit, cancelEdit, submitEdit, confirmDelete, formatDate,
     };
   },
@@ -106,7 +107,7 @@ export default {
           <template v-else>
             <p class="text-sm text-ink whitespace-pre-wrap">{{ note.nota }}</p>
             <div class="flex gap-3 justify-end mt-1.5">
-              <button class="text-xs text-inksoft hover:text-brand" @click="startEdit(note)">{{ $t('common.edit') }}</button>
+              <button v-if="canEdit(note)" class="text-xs text-inksoft hover:text-brand" @click="startEdit(note)">{{ $t('common.edit') }}</button>
               <button v-if="canDelete(note)" class="text-xs text-inksoft hover:text-danger" @click="deletingId = note.id">{{ $t('common.delete') }}</button>
             </div>
           </template>
