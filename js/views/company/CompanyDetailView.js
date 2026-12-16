@@ -32,7 +32,7 @@ export default {
 
     const billingForm = reactive({
       bill_type: 'month', importo: '', sconto: '', spazio: '', seats: 1,
-      lingua: 'it', regime_fiscale: 'RF01', valuta: 'EUR', iban: '', tipo_pagamento: 'MP05',
+      lingua: 'it', regime_fiscale: 'RF01', valuta: 'EUR', iban: '', bic: '', banca: '', tipo_pagamento: 'MP05',
       cassaprevidenziale: '', aliquotacassa: '', ivacassa: '',
       forecast_purge_day: 10,
     });
@@ -67,7 +67,7 @@ export default {
         bill_type: data.bill_type || 'month',
         importo: data.importo ?? '', sconto: data.sconto ?? '', spazio: data.spazio ?? '', seats: data.seats ?? 1,
         lingua: data.lingua || 'it', regime_fiscale: data.regime_fiscale || 'RF01', valuta: data.valuta || 'EUR',
-        iban: data.iban || '', tipo_pagamento: data.tipo_pagamento || 'MP05',
+        iban: data.iban || '', bic: data.bic || '', banca: data.banca || '', tipo_pagamento: data.tipo_pagamento || 'MP05',
         cassaprevidenziale: data.cassaprevidenziale || '',
         aliquotacassa: data.aliquotacassa ?? '', ivacassa: data.ivacassa ?? '',
         forecast_purge_day: data.forecast_purge_day ?? 10,
@@ -121,7 +121,7 @@ export default {
           delete payload.seats;
         }
         // Campi opzionali: stringa vuota non va inviata come valore (es. cassaprevidenziale nullo)
-        for (const key of ['iban', 'cassaprevidenziale', 'aliquotacassa', 'ivacassa', 'importo', 'sconto', 'spazio', 'forecast_purge_day']) {
+        for (const key of ['cassaprevidenziale', 'aliquotacassa', 'ivacassa', 'importo', 'sconto', 'spazio', 'forecast_purge_day']) {
           if (payload[key] === '') delete payload[key];
         }
         company.value = await companyApi.update(props.id, payload);
@@ -317,9 +317,20 @@ export default {
               </select>
             </div>
           </div>
-          <div>
-            <label class="field-label">IBAN</label>
-            <input v-model="billingForm.iban" type="text" class="field-input font-mono" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="field-label">{{ $t('company.iban') }}</label>
+              <input v-model="billingForm.iban" type="text" class="field-input font-mono" />
+              <p class="text-xs text-inksoft mt-1">{{ $t('company.ibanHint') }}</p>
+            </div>
+            <div>
+              <label class="field-label">{{ $t('company.bic') }}</label>
+              <input v-model="billingForm.bic" type="text" maxlength="11" class="field-input font-mono uppercase" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="field-label">{{ $t('company.bankName') }}</label>
+              <input v-model="billingForm.banca" type="text" maxlength="100" class="field-input" />
+            </div>
           </div>
           <div v-if="billingForm.lingua === 'it'" class="grid grid-cols-3 gap-3">
             <div>

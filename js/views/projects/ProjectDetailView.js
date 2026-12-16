@@ -322,11 +322,13 @@ export default {
             />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-            <KpiCard :label="$t('projects.forecastRevenue')" :value="formatCurrency(economics.forecast_ricavo)" />
-            <KpiCard :label="$t('projects.forecastCost')" :value="formatCurrency(economics.forecast_costo)" />
-            <KpiCard :label="$t('projects.marginForecast')" :value="formatCurrency(economics.margine_previsionale)" />
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <KpiCard :label="$t('projects.marginBudget')" :value="formatCurrency(economics.margine_budget)" />
+            <KpiCard :label="$t('projects.marginConsolidated')" :value="formatCurrency(economics.margine_consolidato)" />
+            <KpiCard :label="$t('projects.marginEoy')" :value="formatCurrency(economics.margine_eoy)" />
+            <KpiCard :label="$t('projects.marginEop')" :value="formatCurrency(economics.margine_eop)" />
           </div>
+          <p class="text-xs text-inksoft mb-4">{{ $t('projects.marginsHint') }}</p>
 
           <div class="card p-5">
             <div class="flex flex-wrap items-start justify-between gap-3 mb-1">

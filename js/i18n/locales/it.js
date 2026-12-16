@@ -175,6 +175,10 @@ export default {
     en: 'English',
   },
   company: {
+    iban: 'IBAN / numero di conto',
+    ibanHint: 'Riportato in fattura con metodo di pagamento MP05. Per le company italiane deve essere un IBAN valido.',
+    bic: 'BIC / SWIFT',
+    bankName: 'Banca',
     profileTitle: 'Lingua e valuta della company',
     profileHelp: 'La lingua decide il tipo di fatturazione: italiano = fatturazione elettronica (XML per lo SDI + PDF); inglese = solo PDF in inglese. La lingua e la valuta di ogni fattura restano quelle con cui è stata emessa.',
     language: 'Lingua / profilo',
@@ -347,6 +351,11 @@ export default {
     errPersonName: 'Il nominativo è obbligatorio',
   },
   projects: {
+    marginBudget: 'Margine budget',
+    marginConsolidated: 'Margine consolidato',
+    marginEoy: 'Margine a fine anno (EoY)',
+    marginEop: 'Margine a fine progetto (EoP)',
+    marginsHint: 'Consolidato: rapportini e fatture registrati. EoY / EoP: consolidato più le voci previsionali entro il 31/12 / tutte le voci previsionali.',
     title: 'Progetti',
     one: 'Progetto',
     back: '← Progetti',
