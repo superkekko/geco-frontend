@@ -546,6 +546,8 @@ export default {
     errWorkHours: 'Le ore lavorative sono obbligatorie',
   },
   schedule: {
+    legendParallel: 'Periodo con più progetti in parallelo',
+    parallelHint: '{n} progetti in parallelo',
     title: 'Pianificazione',
     today: 'Oggi',
     new: '+ Nuova pianificazione',

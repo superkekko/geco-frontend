@@ -545,6 +545,8 @@ export default {
     errWorkHours: 'Working hours are required',
   },
   schedule: {
+    legendParallel: 'Period with several projects in parallel',
+    parallelHint: '{n} projects in parallel',
     title: 'Schedule',
     today: 'Today',
     new: '+ New schedule entry',
