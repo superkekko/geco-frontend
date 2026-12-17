@@ -11,9 +11,17 @@ It is a set of static files to publish on any web server.
   see [`DEVELOPMENT.md`](https://github.com/superkekko/geco-backend/blob/main/DEVELOPMENT.md) in the backend repository.
 - **Using the application**: see [`USER-GUIDE.md`](USER-GUIDE.md).
 
-Try it locally: serve this folder with any static server, for example
-`python3 -m http.server 5173`, and set `API_BASE_URL` in `js/config.js` to the
-backend address.
+Try it locally: copy the configuration template, serve this folder with any
+static server, for example `python3 -m http.server 5173`, and set
+`API_BASE_URL` in `js/config.js` to the backend address:
+
+```
+cp js/config.js.example js/config.js
+```
+
+`js/config.js` is your local configuration: it is **not versioned** (it is in
+`.gitignore`), so updating the files never overwrites it. When a new setting is
+added, it will appear in `js/config.js.example`.
 
 ## Languages (i18n)
 
