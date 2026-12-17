@@ -4,6 +4,7 @@ import { dashboardApi } from '../api/dashboard.js';
 import { ApiError } from '../api/http.js';
 import { authStore } from '../auth/authStore.js';
 import { t } from '../i18n/index.js';
+import { getTheme, setTheme } from '../theme.js';
 import { DASHBOARD_META } from './DashboardView.js';
 import ConfirmDialog from '../components/ConfirmDialog.js';
 import SkillFormModal from './profile/SkillFormModal.js';
@@ -45,6 +46,10 @@ export default {
     const deleteTarget = ref(null); // { id, label }
 
     const dashboardOptions = ref([]);
+
+    // Tema: vale per questo browser e si applica subito, senza passare dal salvataggio
+    const theme = ref(getTheme());
+    function onThemeChange() { setTheme(theme.value); }
 
     async function load() {
       loading.value = true;
@@ -163,7 +168,7 @@ export default {
     return {
       loading, profile, skills, initials,
       avatarInput, avatarUploading, avatarError, pickAvatar, onAvatarChange,
-      prefsForm, prefsSaving, prefsError, prefsSuccess, savePrefs, dashboardOptions,
+      theme, onThemeChange, prefsForm, prefsSaving, prefsError, prefsSuccess, savePrefs, dashboardOptions,
       pwForm, pwSaving, pwErrors, pwSuccess, changePassword,
       SKILL_SECTIONS, skillModal, openNewSkill, openEditSkill, onSkillSaved,
       deleteTarget, confirmDeleteSkill,
@@ -205,6 +210,15 @@ export default {
                 <option value="it">{{ $t('languages.it') }}</option>
                 <option value="en">{{ $t('languages.en') }}</option>
               </select>
+            </div>
+            <div>
+              <label class="field-label">{{ $t('profile.theme') }}</label>
+              <select v-model="theme" class="field-input" @change="onThemeChange">
+                <option value="auto">{{ $t('profile.themeAuto') }}</option>
+                <option value="light">{{ $t('profile.themeLight') }}</option>
+                <option value="dark">{{ $t('profile.themeDark') }}</option>
+              </select>
+              <p class="text-xs text-inksoft mt-1">{{ $t('profile.themeHint') }}</p>
             </div>
             <div>
               <label class="field-label">{{ $t('profile.defaultDashboard') }}</label>

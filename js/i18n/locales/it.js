@@ -97,6 +97,11 @@ export default {
     none: 'Nessuna dashboard disponibile per il tuo gruppo utente.',
   },
   profile: {
+    theme: 'Tema',
+    themeAuto: 'Automatico (come il browser)',
+    themeLight: 'Chiaro',
+    themeDark: 'Scuro',
+    themeHint: 'Si applica subito ed è memorizzato in questo browser.',
     title: 'Il mio profilo',
     changeImage: 'Cambia immagine',
     prefs: 'Preferenze',

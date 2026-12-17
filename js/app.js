@@ -2,6 +2,7 @@ import { createApp, computed } from 'vue';
 import { router } from './router.js';
 import AppShell from './layout/AppShell.js';
 import { i18n, statusLabel, codeLabel } from './i18n/index.js';
+import './theme.js'; // applica il tema chiaro/scuro
 import NumericInput from './components/NumericInput.js'; // 1. Importa il componente
 
 const App = {

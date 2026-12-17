@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GECO</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    // Tema scuro: preferenza del profilo (localStorage 'geco.theme': auto|light|dark), altrimenti quella del browser.
+    // Applicato qui, prima del rendering, per evitare il lampo di tema chiaro (la logica completa è in js/theme.js).
+    (function () {
+      var p = 'auto';
+      try { p = localStorage.getItem('geco.theme') || 'auto'; } catch (e) {}
+      var dark = p === 'dark' || (p !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+    })();
+  </script>
 
   <!-- Font: Space Grotesk (titoli), Inter (UI), JetBrains Mono (codici/dati) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,17 +27,18 @@
     tailwind.config = {
       theme: {
         extend: {
+          // Colori come variabili CSS (triplette RGB, definite in css/custom.css) per supportare il tema scuro
           colors: {
-            ink:      '#1B2430',
-            inksoft:  '#57636F',
-            paper:    '#F6F7F9',
-            surface:  '#FFFFFF',
-            border:   '#E2E6EA',
-            brand:    { DEFAULT: '#2B5D6B', dark: '#1E434D', light: '#DCEAEE' },
-            accent:   { DEFAULT: '#E8A33D', dark: '#C97F1E', light: '#FBEACB' },
-            success:  { DEFAULT: '#3F8F5F', light: '#E1F1E7' },
-            danger:   { DEFAULT: '#C1473A', light: '#F8E3E0' },
-            info:     { DEFAULT: '#3E7CB1', light: '#E1EDF6' },
+            ink:      'rgb(var(--c-ink) / <alpha-value>)',
+            inksoft:  'rgb(var(--c-inksoft) / <alpha-value>)',
+            paper:    'rgb(var(--c-paper) / <alpha-value>)',
+            surface:  'rgb(var(--c-surface) / <alpha-value>)',
+            border:   'rgb(var(--c-border) / <alpha-value>)',
+            brand:    { DEFAULT: 'rgb(var(--c-brand) / <alpha-value>)', dark: 'rgb(var(--c-brand-dark) / <alpha-value>)', light: 'rgb(var(--c-brand-light) / <alpha-value>)' },
+            accent:   { DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)', dark: 'rgb(var(--c-accent-dark) / <alpha-value>)', light: 'rgb(var(--c-accent-light) / <alpha-value>)' },
+            success:  { DEFAULT: 'rgb(var(--c-success) / <alpha-value>)', light: 'rgb(var(--c-success-light) / <alpha-value>)' },
+            danger:   { DEFAULT: 'rgb(var(--c-danger) / <alpha-value>)', light: 'rgb(var(--c-danger-light) / <alpha-value>)' },
+            info:     { DEFAULT: 'rgb(var(--c-info) / <alpha-value>)', light: 'rgb(var(--c-info-light) / <alpha-value>)' },
           },
           fontFamily: {
             display: ['"Space Grotesk"', 'sans-serif'],
@@ -50,7 +62,7 @@
                focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
       }
       .btn-primary   { @apply bg-brand text-white hover:bg-brand-dark focus-visible:ring-brand; }
-      .btn-secondary { @apply bg-white text-ink border border-border hover:bg-paper focus-visible:ring-brand; }
+      .btn-secondary { @apply bg-surface text-ink border border-border hover:bg-paper focus-visible:ring-brand; }
       .btn-danger    { @apply bg-danger text-white hover:opacity-90 focus-visible:ring-danger; }
       .btn-ghost     { @apply text-inksoft hover:bg-paper hover:text-ink; }
       .btn-sm        { @apply px-2.5 py-1 text-xs; }
@@ -63,7 +75,7 @@
         @apply block text-xs font-medium text-inksoft mb-1;
       }
       .field-input {
-        @apply w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink
+        @apply w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink
                placeholder:text-inksoft/60 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand;
       }
       .field-error {

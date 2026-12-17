@@ -7,8 +7,67 @@
   sottile richiamano un tavolo da disegno più che una dashboard SaaS generica.
 */
 
+/* Palette come triplette RGB: tema chiaro (default) e scuro (data-mode="dark", impostato da js/theme.js) */
+:root {
+  --c-ink: 27 36 48;
+  --c-inksoft: 87 99 111;
+  --c-paper: 246 247 249;
+  --c-surface: 255 255 255;
+  --c-border: 226 230 234;
+  --c-brand: 43 93 107;
+  --c-brand-dark: 30 67 77;
+  --c-brand-light: 220 234 238;
+  --c-accent: 232 163 61;
+  --c-accent-dark: 201 127 30;
+  --c-accent-light: 251 234 203;
+  --c-success: 63 143 95;
+  --c-success-light: 225 241 231;
+  --c-danger: 193 71 58;
+  --c-danger-light: 248 227 224;
+  --c-info: 62 124 177;
+  --c-info-light: 225 237 246;
+  --scroll-thumb: #D3D9DE;
+  --scroll-thumb-hover: #B9C2C9;
+  --row-hover: #FAFBFC;
+  --sel: rgba(43, 93, 107, 0.18);
+  color-scheme: light;
+}
+:root[data-mode="dark"] {
+  --c-ink: 229 234 239;
+  --c-inksoft: 152 165 177;
+  --c-paper: 15 20 25;
+  --c-surface: 24 31 39;
+  --c-border: 46 57 68;
+  --c-brand: 62 130 148;
+  --c-brand-dark: 27 62 72;
+  --c-brand-light: 27 51 59;
+  --c-accent: 232 163 61;
+  --c-accent-dark: 214 146 44;
+  --c-accent-light: 66 51 26;
+  --c-success: 84 172 120;
+  --c-success-light: 25 52 38;
+  --c-danger: 226 108 96;
+  --c-danger-light: 66 32 29;
+  --c-info: 104 162 211;
+  --c-info-light: 28 46 64;
+  --scroll-thumb: #3A4754;
+  --scroll-thumb-hover: #4C5B6A;
+  --row-hover: #1F2832;
+  --sel: rgba(104, 162, 211, 0.3);
+  color-scheme: dark;
+}
+/* Sfondo scuro dei modali: ink diventa chiaro nel tema scuro, quindi servono tinte esplicite */
+:root[data-mode="dark"] .bg-ink\/40 {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+/* Elementi dei grafici SVG (colori da variabili, quindi seguono il tema) */
+.chart-grid { stroke: rgb(var(--c-border)); }
+.chart-label { fill: rgb(var(--c-inksoft)); }
+.chart-point-fill { fill: rgb(var(--c-surface)); }
+
 ::selection {
-  background: rgba(43, 93, 107, 0.18);
+  background: var(--sel);
 }
 
 /* Scrollbar sottile, coerente col resto della UI (solo browser Webkit/Blink) */
@@ -20,12 +79,12 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D3D9DE;
+  background: var(--scroll-thumb);
   border-radius: 999px;
-  border: 2px solid #F6F7F9;
+  border: 2px solid rgb(var(--c-paper));
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B9C2C9;
+  background: var(--scroll-thumb-hover);
 }
 
 /* Striscia colorata a sinistra delle card, riprende il campo `colore` di progetto/company */
@@ -59,13 +118,13 @@
   transition: background-color 0.1s ease;
 }
 .data-row:hover {
-  background-color: #FAFBFC;
+  background-color: var(--row-hover);
 }
 
 /* Focus visibile per navigazione da tastiera (accessibilità) */
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #2B5D6B;
+  outline: 2px solid rgb(var(--c-brand));
   outline-offset: 2px;
 }
 
