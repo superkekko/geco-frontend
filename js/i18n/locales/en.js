@@ -96,6 +96,11 @@ export default {
     none: 'No dashboard available for your user group.',
   },
   profile: {
+    theme: 'Theme',
+    themeAuto: 'Automatic (same as browser)',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeHint: 'Applied immediately and remembered in this browser.',
     title: 'My profile',
     changeImage: 'Change image',
     prefs: 'Preferences',

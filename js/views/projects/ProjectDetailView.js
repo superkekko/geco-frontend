@@ -228,7 +228,7 @@ export default {
       return [
         { name: t('projects.seriesRevenue'), color: '#3F8F5F', data: rows.map((r) => r.ricavi) },
         { name: t('projects.seriesCost'), color: '#C1473A', data: rows.map((r) => r.costi) },
-        { name: t('projects.seriesMargin'), color: '#1F4E8C', data: rows.map((r) => r.margine) },
+        { name: t('projects.seriesMargin'), color: '#4F86C6', data: rows.map((r) => r.margine) },
       ];
     });
     // Indice dell'ultimo punto "reale" (non previsionale): da lì in poi

@@ -164,8 +164,8 @@ export default {
         <div class="overflow-x-auto">
           <svg :viewBox="'0 0 ' + width + ' ' + height" :width="width" :height="height" class="block">
             <g v-for="(t, i) in yTicks" :key="i">
-              <line :x1="AXIS_LABEL_W" :y1="t.y" :x2="width - PAD_X" :y2="t.y" stroke="#E2E6EA" stroke-width="1" />
-              <text :x="AXIS_LABEL_W - 8" :y="t.y" text-anchor="end" dominant-baseline="middle" font-size="10" fill="#57636F" font-family="Inter, sans-serif">
+              <line :x1="AXIS_LABEL_W" :y1="t.y" :x2="width - PAD_X" :y2="t.y" class="chart-grid" stroke-width="1" />
+              <text :x="AXIS_LABEL_W - 8" :y="t.y" text-anchor="end" dominant-baseline="middle" font-size="10" class="chart-label" font-family="Inter, sans-serif">
                 {{ valueFormatter(t.value) }}
               </text>
             </g>
@@ -179,14 +179,15 @@ export default {
               <path v-if="line.dashedPath" :d="line.dashedPath" fill="none" :stroke="line.color" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" />
               <circle
                 v-for="(p, i) in line.points" :key="i" :cx="p.x" :cy="p.y" r="3.5"
-                :fill="p.forecast ? '#fff' : line.color"
+                :fill="p.forecast ? undefined : line.color"
+                :class="p.forecast ? 'chart-point-fill' : ''"
                 :stroke="line.color" :stroke-width="p.forecast ? 1.5 : 0"
               >
                 <title>{{ line.name }}{{ p.forecast ? ' (' + $t('charts.forecast') + ')' : '' }} — {{ labels[i] }}: {{ valueFormatter(p.v) }}</title>
               </circle>
             </g>
             <g v-for="lp in labelPositions" :key="lp.i">
-              <text :x="lp.x" :y="height - 14" text-anchor="middle" font-size="10" fill="#57636F" font-family="Inter, sans-serif">
+              <text :x="lp.x" :y="height - 14" text-anchor="middle" font-size="10" class="chart-label" font-family="Inter, sans-serif">
                 {{ lp.label }}
               </text>
             </g>
