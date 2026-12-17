@@ -5,6 +5,7 @@ import { authStore } from '../../auth/authStore.js';
 import StatusBadge from '../../components/StatusBadge.js';
 import AddEntryModal from './AddEntryModal.js';
 import ExpenseModal from './ExpenseModal.js';
+import DefaultRowModal from './DefaultRowModal.js';
 import FileList from '../../components/FileList.js';
 import { ApiError } from '../../api/http.js';
 import { formatMoney } from '../../utils/format.js';
@@ -14,7 +15,7 @@ const STATUS_TONES = { aperto: 'accent', inviato: 'info', approvato: 'success' }
 
 export default {
   name: 'TimesheetDetailView',
-  components: { StatusBadge, AddEntryModal, ExpenseModal, FileList },
+  components: { StatusBadge, AddEntryModal, ExpenseModal, DefaultRowModal, FileList },
   props: {
     id: { type: Number, required: true },
   },
@@ -25,6 +26,8 @@ export default {
     const statusErrors = ref([]);
     const changingStatus = ref(false);
     const showAddEntry = ref(false);
+    const showDefaultRow = ref(false);
+    const exporting = ref(false);
     const expenseModal = ref({ open: false, detailId: null, expense: null });
 
     // Il BE puo restituire attivita = null (riga non ancora compilata): la
@@ -90,6 +93,16 @@ export default {
       }
     }
 
+    async function onDefaultApplied(data) {
+      showDefaultRow.value = false;
+      if (data) setTimesheet(data); else await load();
+    }
+
+    async function exportXlsx() {
+      exporting.value = true;
+      try { await timesheetsApi.downloadXlsx(props.id); } finally { exporting.value = false; }
+    }
+
     function onEntrySaved(data) {
       setTimesheet(data);
       showAddEntry.value = false;
@@ -133,7 +146,8 @@ export default {
     }
 
     return {
-      timesheet, projects, loading, statusErrors, changingStatus, showAddEntry, expenseModal,
+      timesheet, projects, loading, statusErrors, changingStatus, showAddEntry, showDefaultRow, exporting, expenseModal,
+      onDefaultApplied, exportXlsx,
       TIMESHEET_STATUSES, STATUS_TONES, selectableStatuses, NON_PROJECT_ACTIVITIES,
       expensesFor, saveEntry, onAttivitaChange, deleteEntry, onChangeStatus, onEntrySaved,
       openAddExpense, openEditExpense, onExpenseSaved, totalHours, isHoliday, formatCurrency
@@ -166,6 +180,8 @@ export default {
           >
             <option v-for="s in selectableStatuses" :key="s" :value="s">{{ $status(s) }}</option>
           </select>
+          <button class="btn btn-secondary" :disabled="exporting" @click="exportXlsx">{{ $t('timesheets.exportExcel') }}</button>
+          <button v-if="timesheet.status === 'aperto'" class="btn btn-secondary" @click="showDefaultRow = true">{{ $t('timesheets.defaultRow') }}</button>
           <button class="btn btn-secondary" @click="showAddEntry = true">{{ $t('timesheets.addEntry') }}</button>
         </div>
       </div>
@@ -247,6 +263,13 @@ export default {
         :end-of-month="timesheet.end_of_month"
         @close="showAddEntry = false"
         @saved="onEntrySaved"
+      />
+
+      <DefaultRowModal
+        :open="showDefaultRow"
+        :timesheet="timesheet"
+        @close="showDefaultRow = false"
+        @applied="onDefaultApplied"
       />
 
       <ExpenseModal

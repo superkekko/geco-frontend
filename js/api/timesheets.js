@@ -1,4 +1,4 @@
-import { http } from './http.js';
+import { http, triggerBlobDownload } from './http.js';
 
 // Client API — timesheet. Le rotte corrispondono a config/routes.php del backend.
 export const timesheetsApi = {
@@ -44,6 +44,20 @@ export const timesheetsApi = {
 
   editExpense(id, expenseId, expense) {
     return http.put(`/timesheets/${id}`, { action: 'edit-expense', expense_id: expenseId, ...expense });
+  },
+
+  // Export Excel: dettaglio di un singolo timesheet e riepilogo (stessi filtri dell'elenco)
+  async downloadXlsx(id) {
+    const { blob, filename } = await http.download(`/timesheets/${id}/xlsx`);
+    triggerBlobDownload(blob, filename);
+  },
+
+  async downloadSummaryXlsx(filters = {}) {
+    const qs = new URLSearchParams(
+      Object.entries(filters).filter(([, v]) => v !== undefined && v !== null && v !== '')
+    ).toString();
+    const { blob, filename } = await http.download('/timesheets/export' + (qs ? `?${qs}` : ''));
+    triggerBlobDownload(blob, filename);
   },
 
   deleteExpense(id, expenseId) {
