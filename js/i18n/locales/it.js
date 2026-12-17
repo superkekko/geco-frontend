@@ -681,7 +681,7 @@ export default {
     quantity: 'Quantità',
     unitAmount: 'Importo unitario',
     vatRate: 'Aliquota IVA',
-    autoTaxable: 'auto se quantità+unitario',
+    autoTaxable: 'auto se quantità x unitario',
     autoTax: 'auto da imponibile-sconto × iva',
     deleteRowTitle: 'Eliminare la riga?',
     errJobProject: 'La commessa/progetto è obbligatoria',
