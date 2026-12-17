@@ -51,6 +51,16 @@ export default {
 
     onMounted(load);
 
+    const exporting = ref(false);
+    async function exportSummary() {
+      exporting.value = true;
+      try {
+        await timesheetsApi.downloadSummaryXlsx({ ...activeFilters.value, q: search.value });
+      } finally {
+        exporting.value = false;
+      }
+    }
+
     function openTimesheet(row) {
       router.push({ name: 'timesheets-detail', params: { id: row.id } });
     }
@@ -84,7 +94,7 @@ export default {
 
     return {
       timesheets, loading, search, page, total, totalPages, perPage, goToPage,
-      showGenerate, hideClosed, COLUMNS, STATUS_TONES, openTimesheet, onGenerated, formatCurrency,
+      showGenerate, hideClosed, exporting, exportSummary, COLUMNS, STATUS_TONES, openTimesheet, onGenerated, formatCurrency,
       TABS, activeTab, COUNTER_COLUMNS, counters, loadingCounters,
     };
   },
@@ -92,7 +102,10 @@ export default {
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <h1 class="font-display font-semibold text-xl text-ink">{{ $t('timesheets.title') }}</h1>
-        <button v-if="activeTab === 'elenco'" class="btn btn-primary" @click="showGenerate = true">{{ $t('timesheets.generateNew') }}</button>
+        <div v-if="activeTab === 'elenco'" class="flex items-center gap-2">
+          <button class="btn btn-secondary" :disabled="exporting" @click="exportSummary">{{ $t('timesheets.exportExcel') }}</button>
+          <button class="btn btn-primary" @click="showGenerate = true">{{ $t('timesheets.generateNew') }}</button>
+        </div>
       </div>
 
       <div class="flex gap-1 border-b border-border mb-4">
