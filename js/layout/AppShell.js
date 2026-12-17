@@ -3,6 +3,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { authStore } from '../auth/authStore.js';
 import { t } from '../i18n/index.js';
 import NotificationBell from '../components/NotificationBell.js';
+import { loadStatuses } from '../api/statuses.js';
 
 const NAV_ITEMS = [
   // superadminOk: visibile anche a SuperAdmin pur senza un elenco esplicito
@@ -76,7 +77,10 @@ export default {
       }
     }
 
-    onMounted(() => document.addEventListener('click', onClickOutsideUserMenu));
+    onMounted(() => {
+      document.addEventListener('click', onClickOutsideUserMenu);
+      loadStatuses(); // stati di task/issue della company dell'utente
+    });
     onUnmounted(() => document.removeEventListener('click', onClickOutsideUserMenu));
 
     function goToProfile() {

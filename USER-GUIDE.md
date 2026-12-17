@@ -262,6 +262,14 @@ in the company screen, the *Language / profile* and *Currency* fields:
 The company's language concerns invoicing and does not change the interface
 language, which is personal.
 
+**Statuses (tasks and issues).** In your own company, the **Statuses** tab lets
+the Admin customize the statuses of tasks and issues: rename, add, reorder or
+delete them. Exactly one status is the **final** one: it closes the item
+(completion date, task at 100%) and is hidden by "hide closed". Renaming a
+status also updates the existing items; a status in use cannot be deleted.
+New items start in the first status of the list. Default names are translated
+into the interface language; custom names are shown as typed.
+
 ## 15. Tools (export and import)
 
 *Who uses it: Admin.*

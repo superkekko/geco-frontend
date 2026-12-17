@@ -267,6 +267,15 @@ impostare, nella scheda azienda, i campi *Lingua / profilo* e *Valuta*:
 La lingua dell'azienda riguarda la fatturazione e non cambia la lingua
 dell'interfaccia, che è personale.
 
+**Stati (task e issue).** Nella propria company, la scheda **Stati** permette
+all'Admin di personalizzare gli stati di task e issue: rinominarli, aggiungerli,
+riordinarli o eliminarli. Uno solo è lo stato **finale**: chiude l'elemento
+(data di completamento, task al 100%) ed è nascosto da «nascondi chiusi».
+Rinominare uno stato lo aggiorna anche sugli elementi esistenti; uno stato in
+uso non si può eliminare. I nuovi elementi partono dal primo stato dell'elenco.
+I nomi di default sono tradotti nella lingua dell'interfaccia; quelli
+personalizzati sono mostrati come inseriti.
+
 ## 15. Strumenti (esporta e importa)
 
 *Chi la usa: Admin.*
