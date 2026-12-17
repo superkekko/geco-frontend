@@ -23,6 +23,7 @@ export default {
   props: {
     open: { type: Boolean, default: false },
     invoiceId: { type: Number, required: true },
+    clientId: { type: [Number, String], default: null }, // solo i progetti di questo cliente
     row: { type: Object, default: null }, // se presente => modalità modifica
   },
   emits: ['close', 'saved', 'deleted'],
@@ -50,7 +51,10 @@ export default {
         sconto: props.row.sconto ?? '',
         imposta: props.row.imposta ?? '',
       } : {});
-      projects.value = await projectsApi.listAll();
+      const all = await projectsApi.listAll();
+      projects.value = props.clientId
+        ? all.filter((p) => String(p.client_id) === String(props.clientId))
+        : all;
     });
 
     // Auto-calcolo imponibile da quantità × unitario (stessa logica della vecchia modale)
@@ -139,7 +143,7 @@ export default {
           <input v-model="form.descrizione" type="text" class="field-input" />
         </div>
 
-        <div class="grid grid-cols-4 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="field-label">{{ $t('invoices.quantity') }}</label>
             <NumericInput v-model="form.quantita" :decimals="0" placeholder="0" />
@@ -149,21 +153,21 @@ export default {
             <NumericInput v-model="form.importo_unitario" :decimals="2" placeholder="0" />
           </div>
           <div>
-            <label class="field-label">{{ $t('invoices.vatRate') }}</label>
-            <select v-model.number="form.aliquota_iva" class="field-input">
-              <option v-for="r in IVA_RATES" :key="r" :value="r">{{ r }}%</option>
-            </select>
+            <label class="field-label">{{ $t('invoices.taxable') }} * <span class="text-inksoft font-normal">({{ $t('invoices.autoTaxable') }})</span></label>
+            <NumericInput v-model="form.imponibile" :decimals="2" placeholder="0" />
           </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="field-label">{{ $t('invoices.discount') }}</label>
             <NumericInput v-model="form.sconto" :decimals="2" placeholder="0" />
           </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="field-label">{{ $t('invoices.taxable') }} * <span class="text-inksoft font-normal">({{ $t('invoices.autoTaxable') }})</span></label>
-            <NumericInput v-model="form.imponibile" :decimals="2" placeholder="0" />
+            <label class="field-label">{{ $t('invoices.vatRate') }}</label>
+            <select v-model.number="form.aliquota_iva" class="field-input">
+              <option v-for="r in IVA_RATES" :key="r" :value="r">{{ r }}%</option>
+            </select>
           </div>
           <div>
             <label class="field-label">{{ $t('invoices.tax') }} <span class="text-inksoft font-normal">({{ $t('invoices.autoTax') }})</span></label>

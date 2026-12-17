@@ -320,6 +320,7 @@ export default {
       <InvoiceRowModal
         :open="rowModal.open"
         :invoice-id="id"
+        :client-id="invoice?.client_id"
         :row="rowModal.row"
         @close="rowModal.open = false"
         @saved="onRowSaved"
