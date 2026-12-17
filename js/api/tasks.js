@@ -47,5 +47,5 @@ export const tasksApi = {
   },
 };
 
-// Stati di default usati nell'app (coerenti con TaskService: default 'Da fare')
-export const TASK_STATUSES = ['Da fare', 'In corso', 'Completato'];
+// Stati di task e issue: personalizzabili per company (vedi statuses.js)
+export { TASK_STATUSES } from './statuses.js';

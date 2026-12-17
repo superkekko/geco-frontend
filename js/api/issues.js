@@ -54,4 +54,4 @@ export const issuesApi = {
 };
 
 // Stati di default usati nell'app (coerenti con IssueService: default 'Aperta')
-export const ISSUE_STATUSES = ['Aperta', 'In corso', 'Chiusa'];
+export { ISSUE_STATUSES } from './statuses.js';

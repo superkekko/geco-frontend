@@ -2,11 +2,14 @@ import { ref, reactive, onMounted, watch } from 'vue';
 import { companyApi, COMPANY_STATUSES, REGIMI_FISCALI, TIPI_PAGAMENTO } from '../../api/company.js';
 import { authStore } from '../../auth/authStore.js';
 import StatusBadge from '../../components/StatusBadge.js';
+import StatusEditor from './StatusEditor.js';
 import { ApiError } from '../../api/http.js';
 import { formatCurrency } from '../../utils/format.js';
 import { t } from '../../i18n/index.js';
 
-const TABS = [
+// Tab "Stati" (task e issue): solo per l'Admin della propria company
+const STATUSES_TAB = { key: 'statuses', labelKey: 'company.statuses' };
+const TABS_BASE = [
   { key: 'info', labelKey: 'common.info' },
   { key: 'billing', labelKey: 'company.billing' },
   { key: 'invoices', labelKey: 'clients.invoices' },
@@ -14,7 +17,7 @@ const TABS = [
 
 export default {
   name: 'CompanyDetailView',
-  components: { StatusBadge },
+  components: { StatusBadge, StatusEditor },
   props: {
     id: { type: Number, required: true },
   },
@@ -23,6 +26,8 @@ export default {
     const loading = ref(true);
     const activeTab = ref('info');
     const isSuperAdmin = authStore.hasRole('SuperAdmin');
+    const canEditStatuses = authStore.hasRole('Admin') && Number(authStore.state.user?.company_id) === Number(props.id);
+    const TABS = canEditStatuses ? [...TABS_BASE, STATUSES_TAB] : TABS_BASE;
 
     const infoForm = reactive({
       name: '', piva: '', cf: '', pec: '', telefono: '', sede: '', nazione: '', stato: '',
@@ -137,7 +142,7 @@ export default {
     }
 
     return {
-      TABS, company, loading, activeTab, isSuperAdmin, COMPANY_STATUSES, REGIMI_FISCALI, TIPI_PAGAMENTO,
+      TABS, canEditStatuses, company, loading, activeTab, isSuperAdmin, COMPANY_STATUSES, REGIMI_FISCALI, TIPI_PAGAMENTO,
       infoForm, infoErrors, savingInfo, saveInfo,
       billingForm, billingErrors, savingBilling, saveBilling,
       saasInvoices, loadingInvoices, formatCurrency,
@@ -372,6 +377,10 @@ export default {
       </div>
 
       <!-- Tab: Fatture (storico abbonamento SaaS, sola lettura) -->
+      <div v-else-if="activeTab === 'statuses' && canEditStatuses">
+        <StatusEditor />
+      </div>
+
       <div v-else-if="activeTab === 'invoices'" class="max-w-2xl">
         <p v-if="loadingInvoices" class="text-sm text-inksoft">{{ $t('common.loading') }}</p>
         <p v-else-if="!saasInvoices.length" class="text-sm text-inksoft">{{ $t('company.noInvoices') }}</p>
