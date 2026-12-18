@@ -5,10 +5,11 @@ import { usersApi, USER_ROLES } from '../../api/users.js';
 import { authStore } from '../../auth/authStore.js';
 import { ApiError } from '../../api/http.js';
 import { t } from '../../i18n/index.js';
+import { sitesApi } from '../../api/sites.js';
 
 const EMPTY_FORM = () => ({
   usr_id: '', name: '', email: '', costo: 0, ore_lav: 0, ferie_annuali: 0, permessi_annuali: 0,
-  sede: '', password: '', gruppo: [], valid: 1, notification_mail: 1,
+  sede: '', site_id: '', password: '', gruppo: [], valid: 1, notification_mail: 1,
 });
 
 export default {
@@ -21,6 +22,7 @@ export default {
   emits: ['close', 'saved', 'deleted'],
   setup(props, { emit }) {
     const form = reactive(EMPTY_FORM());
+    const sites = ref([]); // sedi della company (se presenti il campo Sede diventa un menu)
     const errors = ref([]);
     const saving = ref(false);
     const isEdit = ref(false);
@@ -30,7 +32,7 @@ export default {
     // Un SuperAdmin può assegnare solo il ruolo SuperAdmin; gli Admin di company assegnano i ruoli operativi standard.
     const availableRoles = authStore.hasRole('SuperAdmin') ? ['SuperAdmin'] : USER_ROLES;
 
-    watch(() => props.open, (open) => {
+    watch(() => props.open, async (open) => {
       if (!open) return;
       errors.value = [];
       isEdit.value = !!props.user;
@@ -43,11 +45,13 @@ export default {
         ferie_annuali: props.user.ferie_annuali ?? '',
         permessi_annuali: props.user.permessi_annuali ?? '',
         sede: props.user.sede || '',
+        site_id: props.user.site_id || '',
         name: props.user.name,
         gruppo: (props.user.gruppo || '').split(',').map((g) => g.trim()).filter(Boolean),
         valid: props.user.valid ?? 1,
         notification_mail: props.user.notification_mail ?? 1,
       } : {});
+      try { sites.value = await sitesApi.list(); } catch { sites.value = []; }
     });
 
     async function save() {
@@ -67,7 +71,7 @@ export default {
           const payload = {
             email: form.email, gruppo: form.gruppo, valid: Number(form.valid),
             notification_mail: Number(form.notification_mail),
-            costo: form.costo, ore_lav: form.ore_lav, sede: form.sede,
+            costo: form.costo, ore_lav: form.ore_lav, sede: form.sede, site_id: form.site_id || null,
             ferie_annuali: form.ferie_annuali, permessi_annuali: form.permessi_annuali,
           };
           if (form.password) payload.password = form.password;
@@ -101,7 +105,7 @@ export default {
       }
     }
 
-    return { form, errors, saving, isEdit, availableRoles, showDelete, deleting, save, confirmDelete };
+    return { sites, form, errors, saving, isEdit, availableRoles, showDelete, deleting, save, confirmDelete };
   },
   template: /* html */ `
     <Modal :open="open" :title="isEdit ? $t('users.editTitle') : $t('users.newTitle')" size="md" @close="$emit('close')">
@@ -146,7 +150,11 @@ export default {
           </div>
           <div>
             <label class="field-label">{{ $t('employees.site') }}</label>
-            <input v-model="form.sede" type="text" class="field-input" />
+            <select v-if="sites.length" v-model="form.site_id" class="field-input">
+              <option value="">{{ $t('company.siteNone') }}</option>
+              <option v-for="s in sites" :key="s.id" :value="s.id">{{ s.nome }} ({{ s.paese }})</option>
+            </select>
+            <input v-else v-model="form.sede" type="text" class="field-input" />
           </div>
         </div>
 
