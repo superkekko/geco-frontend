@@ -267,6 +267,14 @@ impostare, nella scheda azienda, i campi *Lingua / profilo* e *Valuta*:
 La lingua dell'azienda riguarda la fatturazione e non cambia la lingua
 dell'interfaccia, che è personale.
 
+**Sedi e festività.** Nella propria company, la scheda **Sedi** permette
+all'Admin di definire le sedi dell'azienda: ognuna ha un paese (festività
+nazionali) e festività proprie inserite a mano (patrono, chiusure aziendali,
+festività regionali); quelle con *Ogni anno* si ripetono annualmente. Collega
+ogni utente alla sua sede dal profilo utente (campo *Sede*): i suoi timesheet
+segneranno quei giorni come festivi. Senza sedi si usano, come prima, le
+festività nazionali del paese indicato nel campo *Sede* dell'utente.
+
 **Stati (task e issue).** Nella propria company, la scheda **Stati** permette
 all'Admin di personalizzare gli stati di task e issue: rinominarli, aggiungerli,
 riordinarli o eliminarli. Uno solo è lo stato **finale**: chiude l'elemento

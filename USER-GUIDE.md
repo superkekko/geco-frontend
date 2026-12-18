@@ -262,6 +262,14 @@ in the company screen, the *Language / profile* and *Currency* fields:
 The company's language concerns invoicing and does not change the interface
 language, which is personal.
 
+**Sites and holidays.** In your own company, the **Sites** tab lets the Admin
+define the company sites: each has a country (national holidays) and its own
+holidays entered by hand (patron saint, company closures, regional holidays);
+those marked *Every year* repeat annually. Link each user to a site in the user
+profile (*Site* field): their timesheets will mark those days as holidays.
+Without sites, the national holidays of the country in the user's *Site* field
+are used, as before.
+
 **Statuses (tasks and issues).** In your own company, the **Statuses** tab lets
 the Admin customize the statuses of tasks and issues: rename, add, reorder or
 delete them. Exactly one status is the **final** one: it closes the item
