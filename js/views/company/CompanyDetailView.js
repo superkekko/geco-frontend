@@ -28,8 +28,12 @@ export default {
     const loading = ref(true);
     const activeTab = ref('info');
     const isSuperAdmin = authStore.hasRole('SuperAdmin');
+    const standalone = authStore.isStandalone();
+    // Anagrafica modificabile da SuperAdmin (SaaS) o dall'Admin (standalone); piano/fatture SaaS solo in SaaS
+    const canEditInfo = authStore.canManagePlatform();
     const canEditStatuses = authStore.hasRole('Admin') && Number(authStore.state.user?.company_id) === Number(props.id);
-    const TABS = canEditStatuses ? [...TABS_BASE, SITES_TAB, STATUSES_TAB] : TABS_BASE;
+    const BASE = standalone ? TABS_BASE.filter((x) => x.key !== 'invoices') : TABS_BASE;
+    const TABS = canEditStatuses ? [...BASE, SITES_TAB, STATUSES_TAB] : BASE;
 
     const infoForm = reactive({
       name: '', piva: '', cf: '', pec: '', telefono: '', sede: '', nazione: '', stato: '',
@@ -122,6 +126,7 @@ export default {
         const payload = { ...billingForm };
         if (payload.lingua === 'it') payload.valuta = 'EUR'; // SDI: solo euro
         if (!isSuperAdmin) {
+          delete payload.spazio;
           delete payload.bill_type;
           delete payload.importo;
           delete payload.sconto;
@@ -144,7 +149,7 @@ export default {
     }
 
     return {
-      TABS, canEditStatuses, company, loading, activeTab, isSuperAdmin, COMPANY_STATUSES, REGIMI_FISCALI, TIPI_PAGAMENTO,
+      TABS, canEditStatuses, company, loading, activeTab, isSuperAdmin, standalone, canEditInfo, COMPANY_STATUSES, REGIMI_FISCALI, TIPI_PAGAMENTO,
       infoForm, infoErrors, savingInfo, saveInfo,
       billingForm, billingErrors, savingBilling, saveBilling,
       saasInvoices, loadingInvoices, formatCurrency,
@@ -164,7 +169,7 @@ export default {
           <p class="text-sm text-inksoft mt-0.5 font-mono">{{ company.piva }}</p>
         </div>
         <div class="text-right text-sm text-inksoft">
-          <div v-if="isSuperAdmin">{{ $t('company.seatsOccupied', { used: company.occupied_seats, total: company.seats }) }}</div>
+          <div v-if="isSuperAdmin && !standalone">{{ $t('company.seatsOccupied', { used: company.occupied_seats, total: company.seats }) }}</div>
           <div v-else>{{ $t('company.activeUsers', { n: company.occupied_seats }) }}</div>
         </div>
       </div>
@@ -182,7 +187,7 @@ export default {
       <!-- Dati anagrafici (nome, P.IVA, sede, ...): modificabili solo da SuperAdmin.
            Un Admin li vede in sola lettura — può intervenire solo sulle impostazioni
            fiscali, nel tab Fatturazione. -->
-      <div v-if="activeTab === 'info' && isSuperAdmin" class="card p-5 max-w-xl space-y-3">
+      <div v-if="activeTab === 'info' && canEditInfo" class="card p-5 max-w-xl space-y-3">
         <div>
           <label class="field-label">{{ $t('company.legalName') }} *</label>
           <input v-model="infoForm.name" type="text" class="field-input" />
@@ -215,7 +220,7 @@ export default {
             <input v-model="infoForm.nazione" type="text" class="field-input" />
           </div>
         </div>
-        <div>
+        <div v-if="!standalone">
           <label class="field-label">{{ $t('common.status') }}</label>
           <select v-model="infoForm.stato" class="field-input max-w-[10rem]">
             <option v-for="s in COMPANY_STATUSES" :key="s" :value="s">{{ $status(s) }}</option>
@@ -250,7 +255,7 @@ export default {
 
       <!-- Tab: Fatturazione -->
       <div v-else-if="activeTab === 'billing'" class="max-w-xl space-y-4">
-        <div class="card p-5 space-y-3">
+        <div v-if="!standalone" class="card p-5 space-y-3">
           <p class="text-xs font-medium text-inksoft uppercase tracking-wide">{{ $t('company.plan') }}</p>
           <template v-if="isSuperAdmin">
             <div class="grid grid-cols-4 gap-3">

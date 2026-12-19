@@ -275,6 +275,12 @@ ogni utente alla sua sede dal profilo utente (campo *Sede*): i suoi timesheet
 segneranno quei giorni come festivi. Senza sedi si usano, come prima, le
 festività nazionali del paese indicato nel campo *Sede* dell'utente.
 
+**Installazione standalone.** Se l'applicazione è stata installata in modalità
+*standalone* (una sola azienda, senza SuperAdmin), l'Admin gestisce tutto da sé:
+nella schermata **Company** modifica i dati aziendali (ragione sociale, P.IVA, PEC,
+sede), lingua e valuta; ha a disposizione anche il menù **Cron**. Abbonamento, posti,
+fatture di abbonamento e creazione di altre aziende non esistono in questa modalità.
+
 **Stati (task e issue).** Nella propria company, la scheda **Stati** permette
 all'Admin di personalizzare gli stati di task e issue: rinominarli, aggiungerli,
 riordinarli o eliminarli. Uno solo è lo stato **finale**: chiude l'elemento
