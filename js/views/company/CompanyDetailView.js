@@ -3,12 +3,14 @@ import { companyApi, COMPANY_STATUSES, REGIMI_FISCALI, TIPI_PAGAMENTO } from '..
 import { authStore } from '../../auth/authStore.js';
 import StatusBadge from '../../components/StatusBadge.js';
 import StatusEditor from './StatusEditor.js';
+import SiteEditor from './SiteEditor.js';
 import { ApiError } from '../../api/http.js';
 import { formatCurrency } from '../../utils/format.js';
 import { t } from '../../i18n/index.js';
 
 // Tab "Stati" (task e issue): solo per l'Admin della propria company
 const STATUSES_TAB = { key: 'statuses', labelKey: 'company.statuses' };
+const SITES_TAB = { key: 'sites', labelKey: 'company.sites' }; // sedi con festività, solo Admin della propria company
 const TABS_BASE = [
   { key: 'info', labelKey: 'common.info' },
   { key: 'billing', labelKey: 'company.billing' },
@@ -17,7 +19,7 @@ const TABS_BASE = [
 
 export default {
   name: 'CompanyDetailView',
-  components: { StatusBadge, StatusEditor },
+  components: { StatusBadge, StatusEditor, SiteEditor },
   props: {
     id: { type: Number, required: true },
   },
@@ -27,7 +29,7 @@ export default {
     const activeTab = ref('info');
     const isSuperAdmin = authStore.hasRole('SuperAdmin');
     const canEditStatuses = authStore.hasRole('Admin') && Number(authStore.state.user?.company_id) === Number(props.id);
-    const TABS = canEditStatuses ? [...TABS_BASE, STATUSES_TAB] : TABS_BASE;
+    const TABS = canEditStatuses ? [...TABS_BASE, SITES_TAB, STATUSES_TAB] : TABS_BASE;
 
     const infoForm = reactive({
       name: '', piva: '', cf: '', pec: '', telefono: '', sede: '', nazione: '', stato: '',
@@ -377,6 +379,10 @@ export default {
       </div>
 
       <!-- Tab: Fatture (storico abbonamento SaaS, sola lettura) -->
+      <div v-else-if="activeTab === 'sites' && canEditStatuses">
+        <SiteEditor />
+      </div>
+
       <div v-else-if="activeTab === 'statuses' && canEditStatuses">
         <StatusEditor />
       </div>
