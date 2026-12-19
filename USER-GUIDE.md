@@ -262,6 +262,13 @@ in the company screen, the *Language / profile* and *Currency* fields:
 The company's language concerns invoicing and does not change the interface
 language, which is personal.
 
+**Standalone installation.** If the application was installed in *standalone* mode
+(a single company, no SuperAdmin), the Admin manages everything by themselves: in
+the **Company** screen they edit the company data (name, VAT number, PEC, address),
+language and currency; the **Cron** menu is also available to them. Subscription,
+seats, subscription invoices and the creation of other companies do not exist in
+this mode.
+
 **Statuses (tasks and issues).** In your own company, the **Statuses** tab lets
 the Admin customize the statuses of tasks and issues: rename, add, reorder or
 delete them. Exactly one status is the **final** one: it closes the item
