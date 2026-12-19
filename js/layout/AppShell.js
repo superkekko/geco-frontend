@@ -1,3 +1,4 @@
+import { usersApi } from '../api/users.js';
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { authStore } from '../auth/authStore.js';
@@ -29,7 +30,7 @@ const NAV_ITEMS = [
   { to: '/company', key: 'company', icon: '◎', roles: ['Admin', 'SuperAdmin', 'Accounting'] },
   // Strumenti (export/import): stesso permesso lato BE, solo Admin/SuperAdmin (non Accounting).
   { to: '/tools', key: 'tools', icon: '⚙', roles: ['Admin', 'SuperAdmin'] },
-  { to: '/cron', key: 'cron', icon: '⏱', roles: ['SuperAdmin'] },
+  { to: '/cron', key: 'cron', icon: '⏱', platformOnly: true },
 ];
 
 export default {
@@ -43,6 +44,7 @@ export default {
     const userGroup = computed(() => authStore.state.user?.group || '');
     const visibleNavItems = computed(() =>
       NAV_ITEMS.filter((item) => {
+        if (item.platformOnly) return authStore.canManagePlatform();
         if (item.roles) return authStore.hasRole(...item.roles);
         if (item.superadminOk) return true;
         // Nessun elenco esplicito di ruoli = pagina di business, valida per
@@ -79,6 +81,8 @@ export default {
 
     onMounted(() => {
       document.addEventListener('click', onClickOutsideUserMenu);
+      // Sessioni create prima del flag standalone: allinea i flag dal profilo
+      usersApi.me().then((me) => authStore.setPlatformFlags(me.standalone, me.can_manage_platform)).catch(() => {});
       loadStatuses(); // stati di task/issue della company dell'utente
     });
     onUnmounted(() => document.removeEventListener('click', onClickOutsideUserMenu));

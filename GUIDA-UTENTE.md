@@ -267,6 +267,12 @@ impostare, nella scheda azienda, i campi *Lingua / profilo* e *Valuta*:
 La lingua dell'azienda riguarda la fatturazione e non cambia la lingua
 dell'interfaccia, che è personale.
 
+**Installazione standalone.** Se l'applicazione è stata installata in modalità
+*standalone* (una sola azienda, senza SuperAdmin), l'Admin gestisce tutto da sé:
+nella schermata **Company** modifica i dati aziendali (ragione sociale, P.IVA, PEC,
+sede), lingua e valuta; ha a disposizione anche il menù **Cron**. Abbonamento, posti,
+fatture di abbonamento e creazione di altre aziende non esistono in questa modalità.
+
 **Stati (task e issue).** Nella propria company, la scheda **Stati** permette
 all'Admin di personalizzare gli stati di task e issue: rinominarli, aggiungerli,
 riordinarli o eliminarli. Uno solo è lo stato **finale**: chiude l'elemento

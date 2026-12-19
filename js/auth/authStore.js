@@ -163,6 +163,24 @@ function refreshSession() {
   return refreshPromise;
 }
 
+/** Installazione standalone (mono-company, senza SuperAdmin): flag fornito dal backend nel profilo. */
+function isStandalone() {
+  return !!state.user?.standalone;
+}
+
+/** Può gestire la "piattaforma" (company, cron): SuperAdmin nel SaaS, Admin in standalone. */
+function canManagePlatform() {
+  return !!state.user?.can_manage_platform || hasRole('SuperAdmin');
+}
+
+/** Aggiorna i flag di modalità in sessione (sessioni create prima dell'introduzione del flag). */
+function setPlatformFlags(standalone, canManage) {
+  if (state.user && (state.user.standalone !== !!standalone || state.user.can_manage_platform !== !!canManage)) {
+    state.user = { ...state.user, standalone: !!standalone, can_manage_platform: !!canManage };
+    persist();
+  }
+}
+
 function isAuthenticated() {
   return !!state.accessToken;
 }
@@ -185,4 +203,7 @@ export const authStore = {
   setCompanyProfile,
   isAuthenticated,
   hasRole,
+  isStandalone,
+  canManagePlatform,
+  setPlatformFlags,
 };
